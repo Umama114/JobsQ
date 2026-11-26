@@ -4,7 +4,7 @@ import time
 import uuid
 import pytest
 from fastapi.testclient import TestClient
-from app import ai, agents, config, db, jobsearch, render, whatsapp
+from app import ai, agents, config, db, jobsearch, referrals, render, whatsapp
 from app.main import app
 from tests.test_flow import SECRET, SENT, wa
 
@@ -29,10 +29,7 @@ def fake_complete(system, prompt, *, web=False, agent="", user_id=None, max_toke
     if agent == "scout":
         assert "Lead Designer" not in prompt  # code removed the senior title before the AI saw the list
         return '{"summary":"Searched design roles.","picks":[{"n":1,"why":"design role in your city","match":90},{"n":2,"why":"remote product design","match":80}]}'
-    if agent == "research":
-        assert web
-        return json.dumps({"company": {"what_they_do": "Makes widgets", "news": ["None found"], "domain": ""}, "fit": "Good fit.", "sources": [],
-                           "people": [{"name": "Pat Lee", "role": "Design lead", "linkedin": "https://www.linkedin.com/in/pat", "confirmed": True, "why": "x"}]})
+    assert agent != "research"  # finding people is plain code now
     if agent == "resume":
         return json.dumps({"resume": {"name": "Kay Test", "headline": "Designer", "skills": [{"group": "Design", "items": ["Figma"]}],
                                       "experience": [{"title": "Designer", "org": "Studio", "dates": "2023", "bullets": ["Grew conversions 40%"]}]},
@@ -42,6 +39,13 @@ def fake_complete(system, prompt, *, web=False, agent="", user_id=None, max_toke
     if agent == "linkedin":
         return '[{"name":"Pat Lee","note":"Hi Pat, I am applying for the UI/UX Designer role at Acme.","followup":"Thanks for connecting!"}]'
     return "## Interview process\nNo public details found."
+
+
+def profile_row(name, headline, snippet, slug):
+    return {"title": f"{name} - {headline} | LinkedIn", "link": f"https://in.linkedin.com/in/{slug}", "snippet": snippet}
+
+
+SEARCH_ROWS = [profile_row("Pat Lee", "Product Designer at Acme", "Experience · Product Designer. Acme. Jan 2024 - Present 2 years", "pat")]
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +58,10 @@ def client():
     agents.ai.complete = fake_complete
     jobsearch.search = lambda q, loc: [dict(j) for j in JOBS]
     agents.jobsearch.search = jobsearch.search
+    config.HUNTER_KEY = "test-key"
+    referrals.search_profiles = lambda company, title: list(SEARCH_ROWS)  # no network, no paid searches
+    referrals.find_domain = lambda company: "acme.com"
+    referrals.find_email = lambda name, company, domain: {"email": "pat@acme.com", "score": 97, "verified": True}
     render.to_pdf = lambda html: (b"%PDF-1.4 fake", 1)
     agents.render.to_pdf = render.to_pdf
     with TestClient(app) as c:
@@ -122,6 +130,7 @@ def test_agent_flow_web_and_whatsapp(client):
     assert get()["status"] == "applied" and get()["done"].get("applied")
     assert "Sam Rao" in ref["body"] and "Pat Lee" in ref["body"] and ref["body"].index("Sam Rao") < ref["body"].index("Pat Lee")
     assert "Ana Bell" not in ref["body"]
+    assert "pat@acme.com" in ref["body"] and "check it before you write" in ref["body"]
 
     # Steps 3-4: messages for those people (typed requests pick the right agent, no @ needed)
     for text, agent, expect in [("linkedin message please", "linkedin", "Connection note"), ("write the email", "email", "Open in Gmail")]:

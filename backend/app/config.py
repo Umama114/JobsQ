@@ -41,5 +41,8 @@ AI_TASK_TIMEOUT_SECS = 15 * 60
 # Job search and contacts
 JSEARCH_KEY = env("JSEARCH_RAPIDAPI_KEY")
 SERPAPI_KEY = env("SERPAPI_KEY")
+SERPER_KEY = env("SERPER_KEY")
+FIRECRAWL_KEY = env("FIRECRAWL_KEY")
+SEARCH_PROVIDER = env("SEARCH_PROVIDER")  # serper, firecrawl or serpapi; empty = the first of those with a key (websearch.py)
 HUNTER_KEY = env("HUNTER_API_KEY")
 GOTENBERG_URL = env("GOTENBERG_URL", "http://gotenberg:3000")
