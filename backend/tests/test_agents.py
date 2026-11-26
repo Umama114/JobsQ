@@ -124,10 +124,13 @@ def test_agent_flow_web_and_whatsapp(client):
     assert "2023" in flagged and "40" not in flagged  # 2023 isn't in the source resume; 40% is
     assert c.get("/v1/scout/runs/latest").json()["picks"][0]["application_id"] == a["id"]
 
-    # Step 2: "I've applied" -> referrals start; people the user already knows come first
-    assert c.post(f"/v1/applications/{a['id']}/applied").status_code == 200
+    # Step 2: "Find referrals" (before applying); people the user already knows come first
+    assert c.post(f"/v1/applications/{a['id']}/messages", json={"agent": "research"}).status_code == 200
     ref = done("research")
-    assert get()["status"] == "applied" and get()["done"].get("applied")
+    assert get()["status"] == "saved"
+    # "I applied" typed in the thread only records it; it no longer starts referrals
+    assert c.post(f"/v1/applications/{a['id']}/messages", json={"text": "I applied"}).status_code == 200
+    assert get()["status"] == "applied" and len([m for m in get()["messages"] if m["agent"] == "research"]) == 1
     assert "Sam Rao" in ref["body"] and "Pat Lee" in ref["body"] and ref["body"].index("Sam Rao") < ref["body"].index("Pat Lee")
     assert "Ana Bell" not in ref["body"]
     assert "pat@acme.com" in ref["body"] and "check it before you write" in ref["body"]
@@ -136,10 +139,10 @@ def test_agent_flow_web_and_whatsapp(client):
     for text, agent, expect in [("linkedin message please", "linkedin", "Connection note"), ("write the email", "email", "Open in Gmail")]:
         assert c.post(f"/v1/applications/{a['id']}/messages", json={"text": text}).status_code == 200
         assert expect in done(agent)["body"]
-    # Step 5: the company replied -> interview prep
-    assert c.post(f"/v1/applications/{a['id']}/replied").status_code == 200
+    # Step 5: "I've been shortlisted" -> interview prep
+    assert c.post(f"/v1/applications/{a['id']}/shortlisted").status_code == 200
     assert "Interview process" in done("prep")["body"]
-    assert get()["status"] == "interviewing" and set(get()["done"]) >= {"resume", "applied", "research", "email", "linkedin", "prep"}
+    assert get()["status"] == "interviewing" and set(get()["done"]) >= {"resume", "research", "email", "linkedin", "prep"}
     c.patch(f"/v1/applications/{a['id']}", json={"notes": "Call with Sam on Friday"})
     assert get()["notes"] == "Call with Sam on Friday"
     assert c.get("/v1/applications").json()[0]["number"] == 1

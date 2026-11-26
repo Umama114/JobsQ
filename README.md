@@ -108,12 +108,12 @@ docker compose exec api pytest -q
 4. **Pick a job**: the resume is tailored for it right away (a one-page PDF, with a preview).
 5. Each job has a **Next step** button that walks through the order:
    1. Tailor the resume.
-   2. Apply (open the job and use the PDF), then press **I've applied**.
-   3. **Find referrals**: people the user already knows there come first (from their LinkedIn connections), then people found on the web. Emails come from Hunter.
-   4. **LinkedIn messages** and **referral emails** for those people.
-   5. **I got a reply**: interview prep for that company.
+   2. **Find referrals** (beside **Open the job**): people the user already knows there come first (from their LinkedIn connections), then people found by a web search (Serper), with emails from Hunter. No AI. Ask for the referral before applying where possible: some companies don't count one made after.
+   3. **LinkedIn messages** and **referral emails** for those people.
+   4. Apply on the company's site with the PDF, then press **I've applied**. A note explains that some companies don't count a referral if the user also applied through a job site.
+   5. **I've been shortlisted**: interview prep for that company.
 6. **Applications**: jobs grouped by stage (To apply, Applied, Interviewing, Closed), one row each with its progress and next step. Each job has notes.
-7. **WhatsApp** follows the same flow: `find jobs`, `go 1,3`, `A1 applied`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `jobs`.
+7. **WhatsApp** follows the same flow: `find jobs`, `go 1,3`, `A1 referrals`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `jobs` (`A1 applied` records that the user applied).
 
 ## The two plans
 

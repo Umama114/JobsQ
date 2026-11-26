@@ -68,11 +68,10 @@ def on_plan_started(user_id: int) -> None:
 
 # ---------------------------------------------------------------- a job's steps
 def mark_applied(user_id: int, application_id: int, phone: str | None = None) -> None:
-    """The user applied: record it, then find people who can refer them."""
+    """The user says they applied: record it. Referrals are their own step (asked for before applying, ideally)."""
     db.run("update applications set status = case when status = 'saved' then 'applied' else status end, "
            "done = done || '{\"applied\": true}'::jsonb, updated_at = now() where id = %s", (application_id,))
-    db.run("insert into thread_messages (application_id, role, body) values (%s, 'system', 'You applied. Nice work.')", (application_id,))
-    start_thread_task(user_id, application_id, "Find people at this company who could refer me.", "research", phone)
+    db.run("insert into thread_messages (application_id, role, body) values (%s, 'system', 'You applied. Nice work. When the company shortlists you, tell us and we will prepare you for the interview.')", (application_id,))
 
 
 # ---------------------------------------------------------------- Scout

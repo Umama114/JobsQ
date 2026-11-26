@@ -18,9 +18,10 @@ MENU = (
     "Here's what you can send:\n"
     "- *find jobs*: Scout finds jobs that fit your resume\n"
     "- *go 1,3*: pick jobs from the list; I tailor your resume for each\n"
-    "- *A1 applied*: tell me you applied; I find people who can refer you\n"
+    "- *A1 referrals*: I find people at the company who can refer you\n"
     "- *A1 linkedin* / *A1 email*: messages for those people\n"
-    "- *A1 shortlisted*: the company replied; I prepare you for the interview\n"
+    "- *A1 shortlisted*: the company shortlisted you; I prepare you for the interview\n"
+    "- *A1 applied*: tell me you applied (I track it for you)\n"
     "- *jobs*: your applications (A1, A2...)\n"
     "- *status*: your plan\n"
     "- *stop*: no more messages (send *start* to resume)\n"
@@ -205,7 +206,7 @@ def reply(user_id, link, intent, values, acc, say) -> None:
         say("Added to your Applications. I'm tailoring your resume for each one; the PDF and the apply link come next.", intent)
         for res, job in made:  # one message per job: replying to it talks about that job
             send(link["external_id"], f"*A{res['number']} · {job['company']} – {job['title']}*\nReply to this message (or start with *A{res['number']}*) "
-                 "to work on this job. After you apply, send *A" + str(res["number"]) + " applied*.", user_id, "job_card", res["id"])
+                 "to work on this job. Send *A" + str(res["number"]) + " referrals* to find people who can refer you, and *A" + str(res["number"]) + " shortlisted* when the company shortlists you.", user_id, "job_card", res["id"])
             if not res["existing"]:
                 worker.start_thread_task(user_id, res["id"], "Tailor my resume for this job.", "resume", link["external_id"])
     elif intent == "job_message":
@@ -217,7 +218,7 @@ def reply(user_id, link, intent, values, acc, say) -> None:
             return
         if APPLIED_RE.match(values["text"]):
             worker.mark_applied(user_id, values["application_id"], link["external_id"])
-            say(f"A{app['number']} · {app['job'].get('company')}: marked as applied. I'm finding people who can refer you.", intent)
+            say(f"A{app['number']} · {app['job'].get('company')}: marked as applied. When they shortlist you, send *A{app['number']} shortlisted*.", intent)
             return
         agent = pick_agent(values["text"])
         worker.start_thread_task(user_id, values["application_id"], values["text"], agent, link["external_id"])

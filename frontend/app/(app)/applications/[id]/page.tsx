@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Building2, Check, Copy, Eye, EyeOff, ExternalLin
 import { api } from "@/lib/api";
 import { Avatar, Markdown, timeAgo, useMe, useToast } from "@/lib/ui";
 import { copyText } from "@/components/ConnectorSetup";
-import { STATUSES, STATUS_LABEL, STEPS, nextStep } from "@/lib/jobs";
+import { APPLIED_LABEL, REFERRAL_NOTE, SHORTLISTED_LABEL, STATUSES, STATUS_LABEL, STEPS, nextStep } from "@/lib/jobs";
 
 type Msg = { id: number; role: "user" | "agent" | "system"; agent: string | null; body: string; status: "working" | "done" | "failed"; files: { name: string; file_id: string }[]; created_at: string };
 type AppData = { id: number; number: number; status: string; done: Record<string, boolean>; job: any; research: any; notes: string; messages: Msg[]; labels: Record<string, string> };
@@ -44,8 +44,8 @@ export default function Thread() {
     if (!agent && !text.trim()) return setErr("Type a message, or use the buttons above.");
     return run(() => api(`/v1/applications/${id}/messages`, { body: { text: agent ? "" : text, agent: agent || null } }));
   };
+  const shortlisted = () => run(() => api(`/v1/applications/${id}/shortlisted`, { method: "POST" }));
   const markApplied = () => run(() => api(`/v1/applications/${id}/applied`, { method: "POST" }));
-  const markReplied = () => run(() => api(`/v1/applications/${id}/replied`, { method: "POST" }));
   async function setStatus(status: string) {
     try { await api(`/v1/applications/${id}`, { method: "PATCH", body: { status } }); load(); toast({ ok: true, text: `Marked as ${STATUS_LABEL[status].toLowerCase()}.` }); } catch (e: any) { toast({ ok: false, text: e.message }); }
   }
@@ -103,13 +103,16 @@ export default function Thread() {
             {!working && <div className="next-card" role="region" aria-label="Next step">
               <div className="eyebrow">Next step</div>
               <div className="row between" style={{ marginTop: 2 }}>
-                <div style={{ flex: "1 1 260px", minWidth: 0 }}><b>{next.title}</b><div className="caption">{next.text}</div></div>
+                <div style={{ flex: "1 1 260px", minWidth: 0 }}><b>{next.title}</b><div className="caption">{next.text}</div>
+                  {next.apply && <div className="caption" style={{ marginTop: 6, padding: "6px 8px", borderRadius: 6, background: "var(--surface-2, rgba(127,127,127,.08))" }}>{REFERRAL_NOTE}</div>}</div>
                 <div className="row" style={{ gap: 6 }}>
-                  {next.action?.kind === "applied" && j.link && <a className="btn" href={j.link} target="_blank" rel="noreferrer"><ExternalLink size={14} />Open the job</a>}
-                  {next.action?.kind === "applied" && lastResume && <a className="btn" href={`/api/v1/files/${lastResume.files[0].file_id}`}><FileText size={14} />Resume PDF</a>}
+                  {next.apply && j.link && <a className="btn" href={j.link} target="_blank" rel="noreferrer"><ExternalLink size={14} />Open the job</a>}
                   {next.also && <button className="btn" onClick={() => ask(next.also!.agent)}>{next.also.label}</button>}
-                  {next.action && <button className="btn primary" onClick={() => next.action!.kind === "agent" ? ask((next.action as any).agent) : next.action!.kind === "applied" ? markApplied() : markReplied()}>
+                  {next.action && <button className="btn primary" onClick={() => next.action!.kind === "agent" ? ask((next.action as any).agent) : shortlisted()}>
                     {next.action.label}<ArrowRight size={14} /></button>}
+                  {next.apply && lastResume && <a className="btn" href={`/api/v1/files/${lastResume.files[0].file_id}`}><FileText size={14} />Resume PDF</a>}
+                  {next.apply && app.status === "saved" && <button className="btn" onClick={markApplied}><Check size={14} />{APPLIED_LABEL}</button>}
+                  {next.shortlisted && <button className="btn" onClick={shortlisted}><GraduationCap size={14} />{SHORTLISTED_LABEL}</button>}
                 </div>
               </div>
             </div>}
@@ -127,10 +130,10 @@ export default function Thread() {
           <section>
             <div className="h3" style={{ marginBottom: 8 }}>Steps</div>
             {STEPS.map((s, i) => {
-              const done = !!app.done[s.key] || (s.key === "applied" && app.status !== "saved");
+              const done = !!app.done[s.key];
               return <div key={s.key} className="step-row"><span className="tag" style={done ? { background: "var(--green-bg)", color: "var(--green)" } : {}}>{done ? <Check size={12} /> : i + 1}</span>
                 <span style={{ flex: 1, color: done ? "var(--text-3)" : "var(--text)" }}>{s.label}</span>
-                {s.key !== "applied" && done && <button className="btn ghost sm" onClick={() => ask(s.key)} disabled={working} title="Run this step again">Redo</button>}</div>;
+                {done && <button className="btn ghost sm" onClick={() => ask(s.key)} disabled={working} title="Run this step again">Redo</button>}</div>;
             })}
           </section>
           <section>
@@ -153,7 +156,7 @@ export default function Thread() {
           </section>
           {me?.channel?.status === "active" && <section className="card inset" style={{ padding: 12 }}>
             <div className="row" style={{ gap: 6, fontWeight: 600 }}><MessageCircle size={14} />On WhatsApp</div>
-            <p className="caption" style={{ margin: "4px 0 0" }}>Send <span className="mono">A{app.number} applied</span>, <span className="mono">A{app.number} linkedin</span> or <span className="mono">A{app.number} shortlisted</span> to work on this job from your phone.</p>
+            <p className="caption" style={{ margin: "4px 0 0" }}>Send <span className="mono">A{app.number} referrals</span>, <span className="mono">A{app.number} linkedin</span> or <span className="mono">A{app.number} shortlisted</span> to work on this job from your phone.</p>
           </section>}
           <p className="caption">Agents only draft. You review everything and send it yourself.</p>
         </aside>

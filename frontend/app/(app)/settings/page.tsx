@@ -124,7 +124,7 @@ export default function Settings() {
             : me.channel?.status === "active" ? <>
               <WhatsAppConnect />
               <div className="label">Things you can send</div>
-              <div className="chips">{["find jobs", "go 1, 3", "A1 applied", "A1 linkedin", "A1 shortlisted", "jobs", "help"].map((c) => <span key={c} className="chip mono">{c}</span>)}</div>
+              <div className="chips">{["find jobs", "go 1, 3", "A1 referrals", "A1 linkedin", "A1 shortlisted", "jobs", "help"].map((c) => <span key={c} className="chip mono">{c}</span>)}</div>
             </> : <div className="wa-show">
               <div className="stack" style={{ gap: 12 }}><p className="sub" style={{ margin: 0 }}>Use JobsQ from your phone, with the same jobs and steps as here.</p><WhatsAppPerks /><div><WhatsAppConnect /></div></div>
               <WhatsAppPreview compact />
@@ -156,9 +156,9 @@ export default function Settings() {
           <ol className="sub" style={{ margin: 0, paddingLeft: 18 }}>
             <li><b>Find me jobs</b> (Scout): we search job sites and pick the jobs that fit your resume.</li>
             <li>Pick a job: we <b>tailor your resume</b> for it (one-page PDF).</li>
-            <li><b>Apply</b> with it, then press <b>I've applied</b>.</li>
-            <li>We <b>find people who can refer you</b> (people you already know first), and write your <b>LinkedIn messages</b> and <b>emails</b>.</li>
-            <li>When the company replies, press <b>I got a reply</b> and we <b>prepare you for the interview</b>.</li>
+            <li>Press <b>Find referrals</b>: we find people who can refer you (people you already know first), and write your <b>LinkedIn messages</b> and <b>emails</b>.</li>
+            <li><b>Apply</b> with your tailored resume (<b>Open the job</b> is right beside it), then press <b>I've applied</b>. Ask for the referral first if you can: some companies don't count a referral if you also applied through a job site.</li>
+            <li>When the company shortlists you, press <b>I've been shortlisted</b> and we <b>prepare you for the interview</b>.</li>
             <li>Everything is a draft: you review it and send it yourself. The same works on WhatsApp.</li>
           </ol>
         </section>

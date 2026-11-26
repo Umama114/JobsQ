@@ -59,10 +59,10 @@ The website asks for the **resume** first. It is read with no AI and fills in th
 
 1. Scout shows jobs, best fit first; the user picks one.
 2. The resume is tailored for it (one-page PDF).
-3. The user applies on the company's site and presses **I've applied**.
-4. Research finds people who can refer them: people they already know first, then others.
-5. LinkedIn messages and referral emails are drafted. The user sends them.
-6. The company replies: **I got a reply**, then interview prep.
+3. **Find referrals** (beside **Open the job**, so it can come before applying): people they already know first, then others found by a web search. Code only, no AI.
+4. LinkedIn messages and referral emails are drafted. The user sends them.
+5. The user applies on the company's site and presses **I've applied** (status only).
+6. The company shortlists them: **I've been shortlisted**, then interview prep.
 
 Everything is a draft. Nothing is sent or applied for the user.
 
@@ -90,7 +90,7 @@ Nothing stores "subscription ended", so it cannot go out of date. The website ap
 2. **Work out what they want**, cheapest and surest first:
    - a tapped button;
    - a reply to one of our messages (we know which job it was about);
-   - a job code such as `A1 applied`;
+   - a job code such as `A1 referrals`;
    - a pattern such as `find jobs`, `go 1,3`, `jobs`, `status`, `stop`;
    - otherwise "I didn't catch that" with the menu.
 3. **Choose the agent** in code from the words (resume, referral, LinkedIn, email, interview, research). No `@` is needed.

@@ -220,7 +220,10 @@ def tailor(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
     if new_numbers:
         lines += ["", f"⚠ Check these numbers, they aren't in your original resume: {', '.join(new_numbers[:8])}"]
     lines += ["", "**Next: apply with this resume.**" + (f" {job['link']}" if job.get("link") else ""),
-              "When you've applied, press **I've applied** (on WhatsApp: *A" + str(app["number"]) + " applied*) and I'll find people who can refer you.",
+              "Ask for a referral first if you can: press **Find referrals** (on WhatsApp: *A" + str(app["number"]) + " referrals*). "
+              "Some companies count only one route per candidate, so a referral may not count if you've also applied through a job site. "
+              "After applying, press **I've applied** (*A" + str(app["number"]) + " applied*). "
+              "When the company shortlists you, press **I've been shortlisted** (*A" + str(app["number"]) + " shortlisted*) and I'll prepare you for the interview.",
               "Want changes first? Just tell me, e.g. \"make it shorter\"."]
     return "\n".join(lines), [{"name": name, "file_id": fid}]
 

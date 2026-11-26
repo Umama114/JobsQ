@@ -156,7 +156,7 @@ def update_application(app_id: int, body: PatchIn, user: dict = Depends(current_
 
 @router.post("/v1/applications/{app_id}/applied")
 def applied(app_id: int, user: dict = Depends(current_user)):
-    """The user applied. Finding people who can refer them starts right away."""
+    """The user says they applied (typed "I applied", or older clients). Only the status changes; referrals have their own button."""
     require_full(user)
     _own(app_id, user)
     _not_busy(app_id)
@@ -164,14 +164,16 @@ def applied(app_id: int, user: dict = Depends(current_user)):
     return {"ok": True}
 
 
+@router.post("/v1/applications/{app_id}/shortlisted")
 @router.post("/v1/applications/{app_id}/replied")
-def replied(app_id: int, user: dict = Depends(current_user)):
-    """The company replied or shortlisted the user: interview prep starts."""
+def shortlisted(app_id: int, user: dict = Depends(current_user)):
+    """The company shortlisted the user (or replied): interview prep starts."""
     require_full(user)
     _own(app_id, user)
     _not_busy(app_id)
     db.run("update applications set status = 'interviewing', updated_at = now() where id = %s", (app_id,))
-    worker.start_thread_task(user["id"], app_id, "The company replied / shortlisted me. Prepare me for the interview.", "prep")
+    db.run("insert into thread_messages (application_id, role, body) values (%s, 'system', 'You were shortlisted. Well done!')", (app_id,))
+    worker.start_thread_task(user["id"], app_id, "The company shortlisted me. Prepare me for the interview.", "prep")
     return {"ok": True}
 
 

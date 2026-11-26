@@ -29,7 +29,7 @@ These replace the 18 Nov wording. They came up while building and are to be conf
 | Scout | Searches JSearch and Google Jobs (SerpApi), drops clearly senior titles in code, AI ranks, links come from real results |
 | Agents | Scout, Research (referrals), Resume tailor (one-page PDF), Email, LinkedIn, Interview prep, plus a general assistant in each job. Code picks the agent from the words; no `@` |
 | Web app | Start (guided setup), Scout (job list with details), Applications (grouped by stage), a thread per job with a **Next step** button, notes, Settings, light and dark mode, phone layout |
-| WhatsApp | Meta test number: link by code, `find jobs`, `go 1,3`, `A1 applied`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `jobs`, `status`, `help`, `stop`/`start`, reply to a job's message. Resume PDF is sent as a file |
+| WhatsApp | Meta test number: link by code, `find jobs`, `go 1,3`, `A1 referrals`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `A1 applied` (records the status), `jobs`, `status`, `help`, `stop`/`start`, reply to a job's message. Resume PDF is sent as a file |
 | Connector | `connector/jobsq-connector.mjs`: makes only outgoing requests, runs Claude Code or Codex in an empty folder, 2 jobs at a time |
 
 Application statuses: **To apply** (`saved`), Applied, Interviewing, Offer, Rejected, Archived.

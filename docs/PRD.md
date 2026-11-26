@@ -172,10 +172,10 @@ When agents are off, a message sent in chat gets one short reply saying why and 
 
 1. **Shortlist.** Scout posts the best jobs for the user: company, role, location, salary if listed, link, a fit score and why it fits. The user picks a job.
 2. **Resume.** Resume Tailor produces a one-page resume for it, with what changed and the gaps. The user can ask for changes.
-3. **Apply.** The user applies on the company's site and presses **I've applied**.
-4. **Referrals.** Researcher lists the people the user already knows there, then others found on the web, with a company summary.
-5. **Outreach.** Email and LinkedIn drafts for those people, with a copy button. **The user sends.**
-6. **Reply.** When the company replies or shortlists the user, they press **I got a reply** and Interview Prep starts.
+3. **Referrals.** The **Find referrals** button sits beside **Open the job**: the user can ask for a referral before applying, since some companies don't count a referral made after the application. It lists the people the user already knows there, then others found by a web search (code, no AI), with emails from Hunter.
+4. **Outreach.** Email and LinkedIn drafts for those people, with a copy button. **The user sends.**
+5. **Apply.** The user applies on the company's site and presses **I've applied** (it only records the status). A note beside the buttons says that some companies don't count a referral if the user also applied through a job site.
+6. **Shortlisted.** When the company shortlists the user, they press **I've been shortlisted** and Interview Prep starts.
 
 Timed prompts ("Did you apply?", "Did you get a reply?") are planned, not built.
 
