@@ -64,4 +64,4 @@ Every detailed document opens with a note saying that what is built is in CURREN
 node tools/md-to-pdf.mjs docs/PLAN.md docs/pdf/PLAN.pdf "Dec 2, 2026" "@Abdul Ahad" "Owner: Abdul Muqtadir (CTO)" "Draft v0.2"
 ```
 
-Needs Chrome or Edge installed. Diagrams in these documents are plain text so they print correctly.
+PLAN.pdf and PRICING.pdf are different: they are one-page summaries made from `docs/pdf/src/*.html` (print them with Chrome), and the full text stays in PLAN.md and PRICING.md. Needs Chrome or Edge installed. Diagrams in these documents are plain text so they print correctly.

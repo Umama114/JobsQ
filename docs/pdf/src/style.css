@@ -1,0 +1,30 @@
+@page { size: A4; margin: 16mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 12pt; line-height: 1.4; color: #1a1a1a; margin: 0; }
+h1 { font-size: 28pt; margin: 0 0 4pt; line-height: 1.15; }
+h2 { font-size: 15pt; margin: 10pt 0 5pt; color: #0b3d5c; }
+.sub { color: #555; font-size: 11pt; margin: 0 0 12pt; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+.cards { display: flex; gap: 10pt; margin: 10pt 0 12pt; }
+.card { flex: 1; border: 1.5pt solid #d6dde3; border-radius: 8pt; padding: 10pt 12pt; }
+.card .n { font-size: 24pt; font-weight: 700; color: #0b3d5c; line-height: 1.1; }
+.card .l { font-size: 10.5pt; color: #444; margin-top: 3pt; }
+.card.best { border-color: #1f8a4c; background: #f1faf4; }
+.card.best .n { color: #1f8a4c; }
+.step { display: flex; gap: 10pt; margin: 0 0 5pt; align-items: flex-start; }
+.num { background: #0b3d5c; color: #fff; border-radius: 50%; width: 22pt; height: 22pt; flex: none; text-align: center; font-weight: 700; line-height: 22pt; }
+.step b { display: inline; }
+.step span { color: #444; font-size: 11.5pt; }
+.bar { display: flex; align-items: center; margin: 5pt 0; font-size: 11.5pt; }
+.bar .name { width: 175pt; }
+.bar .track { flex: 1; background: #eef2f5; border-radius: 4pt; height: 15pt; }
+.bar .fill { background: #2f7fb0; height: 15pt; border-radius: 4pt; }
+.bar .val { width: 52pt; text-align: right; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5pt; margin: 6pt 0 12pt; }
+th { text-align: left; background: #eef2f5; padding: 6pt 8pt; }
+td { padding: 6pt 8pt; border-bottom: 1pt solid #e3e8ec; vertical-align: top; }
+.note { background: #fff7e0; border-left: 4pt solid #e0a800; padding: 8pt 12pt; font-size: 11.5pt; margin: 10pt 0; }
+ul { margin: 4pt 0 10pt 16pt; padding: 0; }
+li { margin: 3pt 0; }
+.foot { color: #777; font-size: 9.5pt; margin-top: 12pt; }
