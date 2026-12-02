@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LinkedIn message drafts</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>The LinkedIn messages</h1>
+<p class="sub">For each person: three short texts. The user sends them; JobsQ never logs in to LinkedIn. 2 December 2026.</p>
+
+<h2>The three texts</h2>
+<div class="step"><div class="num">1</div><div><b>Connection note.</b> At most 200 characters. It does <b>not</b> ask for the referral yet. A free account gets only 3 notes a month.</div></div>
+<div class="step"><div class="num">2</div><div><b>Message after they accept.</b> At most 80 words. It carries the ask, the job link, and a way to say no.</div></div>
+<div class="step"><div class="num">3</div><div><b>Reminder.</b> After 5 days, once, then stop.</div></div>
+<p>The first line is the first that is true: already connected, same school, one real result from the resume, or (for a recruiter) the role and fit.</p>
+
+<h2>Three ways to write them</h2>
+<table>
+<tr><th>Version</th><th>Cost for 900 jobs</th><th>State</th></tr>
+<tr><td><b>Claude</b> (in the app today)</td><td>$3.58 on Haiku, up to $73 on Sonnet</td><td>Used by the app; does not follow our rules</td></tr>
+<tr><td><b>Code</b></td><td><b>$0</b></td><td>Built, not used yet</td></tr>
+<tr><td><b>Luna AI</b> with our rules</td><td>about $1.09</td><td>Built, not used yet</td></tr>
+</table>
+
+<h2>Code against Luna, 3 real jobs</h2>
+<table>
+<tr><th></th><th>Code</th><th>Luna AI</th></tr>
+<tr><td>Notes within 200 characters, no ask</td><td>All</td><td>All</td></tr>
+<tr><td>Greets the person in the note</td><td>9 of 9</td><td>3 of 17</td></tr>
+<tr><td>Whole job title pasted, tracking text in link</td><td>No</td><td>Yes, in some</td></tr>
+<tr><td>Wording</td><td>Same pattern each time</td><td>More natural</td></tr>
+<tr><td>Speed</td><td>Instant</td><td>15 to 22 seconds</td></tr>
+</table>
+<p>The old Claude drafts said "I've applied" when the user had not, in 3 of 3 follow-ups.</p>
+<p><b>Still to do:</b> choose the version, connect it, and change the app's 300-character limit to 200. Whether either gets more replies is not measured yet.</p>
+<p class="foot">Details: docs/agents/linkedin.md.</p>
+</body></html>
