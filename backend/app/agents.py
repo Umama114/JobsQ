@@ -177,7 +177,9 @@ def research(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
         proof = "shows a current role there" if p["confirmed"] else "lists this company; check it's current"
         lines.append(f"{i}. {p['name']} – {p['role'] or 'role not shown'} ({proof}) – {p['linkedin']}")
         if p["email"]:
-            lines.append(f"   Email: {p['email']} ({'verified by Hunter' if p['email_verified'] else 'Hunter ' + str(p['email_confidence']) + '%, not verified'})")
+            score = p["email_confidence"]
+            trust = f"verified by {p['email_source']}" if p["email_verified"] else f"{p['email_source']}: {score}{'%' if isinstance(score, int) else ' confidence'}, unverified, may not arrive"
+            lines.append(f"   Email: {p['email']} ({trust})")
     if not people:
         lines.append("- Nobody found whose public profile shows they work there.")
     if note:
@@ -252,7 +254,7 @@ def email(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
         lines += ["", f"**{i}. {d.get('to_name') or person.get('role')}**" + (f" · {to}" if to else " · email not found (add it yourself)"),
                   f"**Subject:** {d.get('subject')}", "", d.get("body", ""), "", f"[Open in Gmail]({link}) · attach your tailored resume before sending."]
     lines += ["", "Nothing is sent for you. Send the ones you like yourself.",
-              "When the company replies or shortlists you, press **I got a reply** and I'll prepare you for the interview."]
+              "When the company shortlists you, press **I've been shortlisted** and I'll prepare you for the interview."]
     return "\n".join(lines), []
 
 
@@ -279,7 +281,7 @@ def linkedin(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
         else:
             lines += [f"**Message** (you're already connected): {m.get('followup')}"]
     lines += ["", "You send these yourself on LinkedIn; JobsQ never logs in for you.",
-              "When the company replies or shortlists you, press **I got a reply** and I'll prepare you for the interview."]
+              "When the company shortlists you, press **I've been shortlisted** and I'll prepare you for the interview."]
     return "\n".join(lines), []
 
 
@@ -318,6 +320,21 @@ AGENTS = {"research": research, "resume": tailor, "email": email, "linkedin": li
 LABELS = {"research": "Referrals", "resume": "Resume tailor", "email": "Referral email", "linkedin": "LinkedIn", "prep": "Interview prep", "assistant": "Assistant"}
 
 APPLIED_RE = re.compile(r"^\s*(i\s+)?(have\s+|just\s+)?(applied|done applying|submitted)\b", re.I)
+
+
+# Referrals are searched once per job (a failed search doesn't count, so it can be tried again).
+ONCE_ONLY = "You've already searched for referrals for this job. The people are in the messages above."
+ASKS_FOR_PEOPLE = re.compile(r"\b(refer\w*|who works|contacts?)\b", re.I)
+
+
+def route(application_id: int, text: str, agent: str | None = None) -> str | None:
+    """Which agent should answer, or None when it would be a second referral search."""
+    wanted = agent or pick_agent(text)
+    if wanted != "research" or not db.one("select 1 from applications where id = %s and done ? 'research'", (application_id,)):
+        return wanted
+    if agent or ASKS_FOR_PEOPLE.search(text):
+        return None
+    return "assistant"  # e.g. "what does this company do?" is a question, not a new search
 
 
 def pick_agent(text: str) -> str:

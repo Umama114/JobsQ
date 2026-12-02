@@ -26,7 +26,7 @@ def provider() -> str:
     return next((p for p in ORDER if _key(p)), "")
 
 
-# Tested 26 Nov 2026 (docs/TEST_LOG.md): with a country set, Serper often ignores "site:" (10 of 40 results were profiles;
+# Tested 26 Nov 2026 (test-records/profile_finder_test.md): with a country set, Serper often ignores "site:" (10 of 40 results were profiles;
 # without it 18 of 18), and Firecrawl does better without one too. So "site:" searches are sent with no country.
 def _serper(query: str, key: str):
     body = {"q": query} if "site:" in query else {"q": query, "gl": "in", "hl": "en"}

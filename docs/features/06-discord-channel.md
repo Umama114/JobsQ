@@ -1,12 +1,12 @@
 # 06 — Discord channel
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.1 (2026-11-16) |
 | Scope | Must have (V1): direct messages with the JobsQ bot. Stretch: the user's own private server with a thread per job |
-| PRD | §6 item 5 · §6 stretch item 5 · §7.3 · §8 Channels |
+| PRD | §6 item 5 · §6 stretch item 5 · §7.3 · §8 WhatsApp |
 | Backend | [BACKEND.md](../BACKEND.md) §11, §15.4, §15.5, §15.6 |
 | Depends on | [04-channel-connection.md](04-channel-connection.md), [07-conversation-engine.md](07-conversation-engine.md), a Discord application |
 

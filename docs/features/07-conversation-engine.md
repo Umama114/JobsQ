@@ -1,6 +1,6 @@
 # 07 — Conversation engine and job pipeline
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
@@ -141,16 +141,17 @@ The web app and the chosen chat channel read and write **one timeline per user**
 
 | State | Waiting for | User actions that apply |
 |---|---|---|
-| `capturing` | Us | — |
-| `researching` | Us | Skip |
-| `people_review` | **User** | Approve, change, add contact, skip |
+| `capturing` | Us | none |
 | `tailoring` | Us | Skip |
 | `resume_review` | **User** | Approve, change, skip |
-| `drafting` | Us | — |
-| `outreach_ready` | **User** | Report sent, change a draft, set status |
-| `tracking` | **User** | Report sent or reply, set status, archive |
-| `prep` (stretch) | User | Mock interview, set status |
-| `closed` | — | Reopen by picking the job again |
+| `ready_to_apply` | **User** | Find referrals, apply, skip |
+| `researching` | Us | Skip |
+| `people_review` | **User** | Approve, change, add contact, skip |
+| `drafting` | Us | none |
+| `outreach_ready` | **User** | Report sent, change a draft, press **I've applied** |
+| `applied` | **User** | **I've been shortlisted**, set status, archive |
+| `prep` | User | Mock interview (stretch), set status |
+| `closed` | none | Reopen by picking the job again |
 
 The full transition table is in [BACKEND.md §12.3](../BACKEND.md#123-pipeline-transitions).
 

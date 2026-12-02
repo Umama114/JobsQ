@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from .. import ai, db, worker
-from ..agents import APPLIED_RE, LABELS, company_key
+from ..agents import APPLIED_RE, LABELS, ONCE_ONLY, company_key, route
 from ..deps import current_user, require_full
 
 router = APIRouter(tags=["work"])
@@ -199,7 +199,10 @@ def post_message(app_id: int, body: ThreadIn, user: dict = Depends(current_user)
     if not body.agent and APPLIED_RE.match(text):  # "I applied" typed in the thread
         worker.mark_applied(user["id"], app_id)
         return {"ok": True}
-    worker.start_thread_task(user["id"], app_id, text, body.agent)
+    agent = route(app_id, text, body.agent)
+    if not agent:
+        raise HTTPException(409, ONCE_ONLY)
+    worker.start_thread_task(user["id"], app_id, text, agent)
     return {"ok": True}
 
 

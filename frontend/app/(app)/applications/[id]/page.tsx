@@ -133,7 +133,7 @@ export default function Thread() {
               const done = !!app.done[s.key];
               return <div key={s.key} className="step-row"><span className="tag" style={done ? { background: "var(--green-bg)", color: "var(--green)" } : {}}>{done ? <Check size={12} /> : i + 1}</span>
                 <span style={{ flex: 1, color: done ? "var(--text-3)" : "var(--text)" }}>{s.label}</span>
-                {done && <button className="btn ghost sm" onClick={() => ask(s.key)} disabled={working} title="Run this step again">Redo</button>}</div>;
+                {done && s.key !== "research" && <button className="btn ghost sm" onClick={() => ask(s.key)} disabled={working} title="Run this step again">Redo</button>}</div>;
             })}
           </section>
           <section>

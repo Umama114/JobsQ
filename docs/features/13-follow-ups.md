@@ -1,6 +1,6 @@
 # 13 — Follow-up prompts and reminders
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ The prompts reach the user in the chosen chat channel **and** in the web app, wi
 2. A job that is closed, rejected or has an offer is never prompted.
 3. At most **one prompt message per user per day**, covering all due jobs, so a user with several jobs gets one message with a list, not many messages.
 4. Prompts are sent only between **08:00 and 21:00** in the user's timezone (proposed). A prompt due outside that time waits until 08:00.
-5. WhatsApp: inside the 24-hour window a normal message; outside it, an approved template with the same buttons (Meta's category is its decision; this is the template most at risk of being classed as marketing, see [WHATSAPP_PRICING.md](../WHATSAPP_PRICING.md)). Discord: a normal message. Web: a card in the workspace and a badge.
+5. WhatsApp: inside the 24-hour window a normal message; outside it, an approved template with the same buttons (Meta's category is its decision; this is the template most at risk of being classed as marketing, see [PRICING.md](../PRICING.md)). Discord: a normal message. Web: a card in the workspace and a badge.
 6. The user can turn prompts off per job ("stop asking about this job") and for the account (Preferences).
 7. A prompt is never an application sent for the user. JobsQ still only asks and records.
 8. Prompts do not count against any plan limit (proposed).

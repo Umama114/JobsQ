@@ -211,7 +211,7 @@ def reply(user_id, link, intent, values, acc, say) -> None:
                 worker.start_thread_task(user_id, res["id"], "Tailor my resume for this job.", "resume", link["external_id"])
     elif intent == "job_message":
         from . import worker
-        from .agents import APPLIED_RE, LABELS, pick_agent
+        from .agents import APPLIED_RE, LABELS, ONCE_ONLY, route
         app = db.one("select number, job from applications where id = %s", (values["application_id"],))
         if db.one("select 1 from thread_messages where application_id = %s and status = 'working' and created_at > now() - interval '15 minutes'", (values["application_id"],)):
             say(f"A{app['number']}: an agent is still working on this job. I'll send the result when it's ready.", intent)
@@ -220,7 +220,10 @@ def reply(user_id, link, intent, values, acc, say) -> None:
             worker.mark_applied(user_id, values["application_id"], link["external_id"])
             say(f"A{app['number']} · {app['job'].get('company')}: marked as applied. When they shortlist you, send *A{app['number']} shortlisted*.", intent)
             return
-        agent = pick_agent(values["text"])
+        agent = route(values["application_id"], values["text"])
+        if not agent:
+            say(f"A{app['number']}: {ONCE_ONLY.replace('in the messages above', 'on the website, under this job')}", intent)
+            return
         worker.start_thread_task(user_id, values["application_id"], values["text"], agent, link["external_id"])
         say(f"A{app['number']} · {app['job'].get('company')}: {LABELS[agent]} is on it.", intent)
     elif intent == "list_jobs":

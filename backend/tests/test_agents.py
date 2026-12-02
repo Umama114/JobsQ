@@ -59,7 +59,7 @@ def client():
     jobsearch.search = lambda q, loc: [dict(j) for j in JOBS]
     agents.jobsearch.search = jobsearch.search
     config.HUNTER_KEY = "test-key"
-    referrals.search_profiles = lambda company, title: list(SEARCH_ROWS)  # no network, no paid searches
+    referrals.search_profiles = lambda company, title, location=None: list(SEARCH_ROWS)  # no network, no paid searches
     referrals.find_domain = lambda company: "acme.com"
     referrals.find_email = lambda name, company, domain: {"email": "pat@acme.com", "score": 97, "verified": True}
     render.to_pdf = lambda html: (b"%PDF-1.4 fake", 1)
@@ -128,6 +128,13 @@ def test_agent_flow_web_and_whatsapp(client):
     assert c.post(f"/v1/applications/{a['id']}/messages", json={"agent": "research"}).status_code == 200
     ref = done("research")
     assert get()["status"] == "saved"
+    # Referrals are searched once per job: Redo and typed requests are refused, a question about the company still gets an answer
+    for body in ({"agent": "research"}, {"text": "find me referrals again"}):
+        r = c.post(f"/v1/applications/{a['id']}/messages", json=body)
+        assert r.status_code == 409 and "already searched" in r.json()["detail"]
+    assert c.post(f"/v1/applications/{a['id']}/messages", json={"text": "what does this company do?"}).status_code == 200
+    done("assistant")
+    assert len([m for m in get()["messages"] if m["agent"] == "research"]) == 1
     # "I applied" typed in the thread only records it; it no longer starts referrals
     assert c.post(f"/v1/applications/{a['id']}/messages", json={"text": "I applied"}).status_code == 200
     assert get()["status"] == "applied" and len([m for m in get()["messages"] if m["agent"] == "research"]) == 1
