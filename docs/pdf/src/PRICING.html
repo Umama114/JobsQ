@@ -1,31 +1,58 @@
 <!doctype html><html><head><meta charset="utf-8"><title>JobsQ pricing</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="page">
 <h1>What JobsQ costs us</h1>
-<p class="sub">Per user, per month, in US dollars. 2 December 2026. Measured on a real resume, not guessed.</p>
-<p>For a <b>very active user</b>: 900 jobs a month, a referral email found for every job. A normal user costs less.</p>
+<p class="sub">Per user, per month, in US dollars. 2 December 2026. AI costs were measured on a real resume.</p>
+<p><b>The user we price for:</b> 900 jobs a month (30 a day). Every job gets a tailored resume, referral search, one email lookup, and LinkedIn and email drafts. A normal user costs less.</p>
 
-<h2>Total, by AI model</h2>
-<div class="cards">
- <div class="card best"><div class="n">$39 to $57</div><div class="l"><b>Haiku</b> (cheapest)</div></div>
- <div class="card"><div class="n">$293 to $309</div><div class="l"><b>Sonnet</b> (middle)</div></div>
- <div class="card"><div class="n">$561 to $575</div><div class="l"><b>Opus</b> (most capable)</div></div>
-</div>
-<p>The AI model we pick matters far more than anything else.</p>
-
-<h2>Where the money goes (Haiku, $57)</h2>
-<div class="bar"><div class="name">Referral emails</div><div class="track"><div class="fill" style="width:97%"></div></div><div class="val">$22.05</div></div>
-<div class="bar"><div class="name">Find jobs</div><div class="track"><div class="fill" style="width:88%"></div></div><div class="val">$19.86</div></div>
-<div class="bar"><div class="name">Tailor the resume</div><div class="track"><div class="fill" style="width:21%"></div></div><div class="val">$4.70</div></div>
-<div class="bar"><div class="name">Email and LinkedIn drafts</div><div class="track"><div class="fill" style="width:32%"></div></div><div class="val">$7.30</div></div>
-<div class="bar"><div class="name">Find people to ask</div><div class="track"><div class="fill" style="width:12%"></div></div><div class="val">$2.70</div></div>
-
-<div class="note">Drafts written by code cost $0. The Luna AI costs $1.70 a month.</div>
+<h2>Every cost, and how it is worked out (Haiku AI, Hunter emails)</h2>
+<table>
+<tr><th>Item</th><th>How we get the number</th><th>Per month</th></tr>
+<tr><td><b>Referral email lookup (Hunter)</b></td><td>900 emails x $0.0245 each<br><span class="s">Hunter plan: $49 for 2,000 emails</span></td><td><b>$22.05</b></td></tr>
+<tr><td><b>Find jobs</b></td><td>225 searches x $0.0883<br><span class="s">each search: 3 Google Jobs lookups ($0.075) + 3 JSearch ($0.0075) + AI ($0.0058)</span></td><td><b>$19.86</b></td></tr>
+<tr><td><b>Tailor the resume</b></td><td>900 x $0.0052<br><span class="s">AI cost of one resume (measured)</span></td><td><b>$4.70</b></td></tr>
+<tr><td><b>Referral email draft</b></td><td>900 x $0.0041</td><td><b>$3.72</b></td></tr>
+<tr><td><b>LinkedIn messages</b></td><td>900 x $0.0040</td><td><b>$3.58</b></td></tr>
+<tr><td><b>Find people to ask (Serper)</b></td><td>2,700 searches (3 a job) x $0.001<br><span class="s">Serper plan: $50 for 50,000 searches</span></td><td><b>$2.70</b></td></tr>
+<tr><td><b>Read the resume</b></td><td>once</td><td><b>$0.01</b></td></tr>
+<tr><td><b>Total</b></td><td></td><td><b>$56.62</b></td></tr>
+</table>
+<div class="note"><b>With Enrich.so instead of Hunter:</b> the email lookup is 900 x $0.0049 = <b>$4.41</b> ($49 plan for 10,000 emails), so the total is <b>$39</b>.</div>
 
 <h2>The two plans</h2>
 <table>
 <tr><th>Plan</th><th>Our cost per user a month</th></tr>
 <tr><td><b>JobsQ AI</b> (we pay for the AI)</td><td>$39 to $57 on Haiku</td></tr>
-<tr><td><b>Your own AI</b> (user pays for the AI)</td><td>$26 to $43</td></tr>
+<tr><td><b>Your own AI</b> (user pays for the AI)</td><td>$26 to $43 (job search and emails only)</td></tr>
 </table>
 <p><b>Not decided:</b> what we charge, which AI model, the payment company.</p>
-<p class="foot">Low figure: Enrich.so for emails. High figure: Hunter. Details and sources: docs/PRICING.md.</p>
+</div>
+
+<div class="page">
+<h1>Why the AI cost changes so much</h1>
+<p class="sub">The AI does the same work on every model. Only the price per word changes.</p>
+
+<h2>Price of each AI model (per million tokens)</h2>
+<table>
+<tr><th>Model</th><th>Reading (input)</th><th>Writing (output)</th><th>Times the Haiku price</th></tr>
+<tr><td><b>Haiku</b></td><td>$0.10</td><td>$0.50</td><td>1x</td></tr>
+<tr><td><b>Sonnet</b></td><td>$2</td><td>$10</td><td>20x</td></tr>
+<tr><td><b>Opus</b></td><td>$4</td><td>$20</td><td>40x</td></tr>
+</table>
+
+<h2>Cost for 900 jobs, same work on each model</h2>
+<table>
+<tr><th>Step</th><th>Haiku</th><th>Sonnet</th><th>Opus</th></tr>
+<tr><td>Tailor the resume</td><td>$4.70</td><td>$93.90</td><td>$187.80</td></tr>
+<tr><td>LinkedIn messages</td><td>$3.58</td><td>$71.46</td><td>$142.92</td></tr>
+<tr><td>Referral email draft</td><td>$3.72</td><td>$74.26</td><td>$148.51</td></tr>
+<tr><td><b>Whole month, one user (with Hunter)</b></td><td><b>$57</b></td><td><b>$309</b></td><td><b>$575</b></td></tr>
+</table>
+
+<h2>The basis: one LinkedIn call, measured</h2>
+<p>One call to write a person's LinkedIn messages used about <b>18,300 tokens of input and 2,400 tokens of output (a token is a word piece; the input includes the resume and the job)</b>. On Haiku: input and output priced as above = <b>$0.0040</b>. The same call on Sonnet = <b>$0.0794</b>. Times 900 jobs = $3.58 on Haiku and $71.46 on Sonnet. Opus doubles Sonnet.</p>
+<p><b>That is why one cost runs from $3.58 to $143:</b> the same call at 1x, 20x and 40x the price.</p>
+
+<div class="note">Drafts written by <b>code cost $0</b>. The Luna AI model costs $1.70 a month for both LinkedIn and email.</div>
+<p class="foot">Measured 27 Nov 2026 on a 7-page resume, through Claude Code. The real cost through the Claude API is not measured yet. Details: docs/PRICING.md.</p>
+</div>
 </body></html>

@@ -109,3 +109,7 @@ At 250 to 500 messages a user a month: **$0.35 to $0.70 per user**. This is a pl
 - The real cost of the Claude API path (all AI figures above went through Claude Code).
 - Which model the product uses for each step: the totals show what each choice costs.
 - Whether the daily limit stays at 30 jobs.
+
+## 6. How one AI line is worked out (example)
+
+One LinkedIn call, measured 27 Nov on Haiku: 7,742 new input tokens, 9,888 cache-write tokens, 658 cache-read tokens, 2,430 output tokens. At Haiku prices ($0.10 in, $0.20 cache write, $0.01 cache read, $0.50 out per million) that is $0.00397; times 900 jobs = **$3.58**. The same tokens at Sonnet prices ($2, $4, $0.10, $10) are $0.0794, so **$71.46**; at Opus prices ($4, $8, $0.20, $20), $0.1588, so **$142.92**. This is why one step runs from $3.58 to $143: the tokens are the same and the price is 1x, 20x and 40x. Other 900-job figures by the same method: referral email $3.72 / $74.26 / $148.51; resume tailoring $4.70 / $93.90 / $187.80 (Haiku / Sonnet / Opus).
