@@ -1,12 +1,11 @@
 """The six JobsQ agents. Code runs the fixed steps (searching, filtering, saving, rendering, checking rules);
-Claude is called only for the judgment (reading a resume, ranking jobs, research, writing).
+Claude is called only for the judgment (reading a resume, ranking jobs, writing, interview prep).
 Every agent only drafts: nothing is ever sent or applied for the user."""
 import json
 import re
 import uuid
 from pathlib import Path
-import httpx
-from . import ai, config, db, jobsearch, render
+from . import ai, config, db, jobsearch, referrals, render
 
 RULES = """You are part of JobsQ, a job-search assistant for one user. Agents only draft; the user decides and sends everything.
 Rules:
@@ -149,40 +148,21 @@ def known_people(user_id: int, company: str | None) -> list[dict]:
              "known": True, "why": "Already one of your LinkedIn connections"} for r in hits[:5]]
 
 
-# ---------------------------------------------------------------- Referrals (research the company, find people who can refer)
+# ---------------------------------------------------------------- Referrals (find people who can refer; code only, no AI)
 def research(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
     job = app["job"]
     known = known_people(user_id, job.get("company"))
-    out = ai.complete_json(
-        RULES,
-        "You are Research. Use web search to research this company and job, then find 2-3 engineers or hiring people who work at "
-        "this company near this role, whom the user could ask for a referral. Take names, titles and LinkedIn links from search "
-        "results only; include someone only if a result shows they work there now, otherwise mark them not confirmed.\n"
-        f"{_job_block(job)}\n{('User note: ' + ask) if ask else ''}\n\n"
-        'Reply with only JSON: {"company":{"what_they_do":"","size_stage":"","tech_stack":"","news":["2 recent items with dates, or say none found"],'
-        '"culture_notes":"","domain":"company website domain like acme.com, or empty"},'
-        '"fit":"2-3 sentences on how the user fits this role, from their resume","sources":["urls"],'
-        '"people":[{"name":"","role":"","linkedin":"","confirmed":true,"why":"why ask this person"}]}'
-        f"\n\n{_resume_block(profile_of(user_id))}",
-        web=True, agent="research", user_id=user_id,
-    )
+    try:
+        found, note = referrals.find(job, ask)
+    except ai.AIError as e:
+        if not known:
+            raise
+        found, note = [], str(e)  # still show the people they already know
     same = lambda a, b: re.sub(r"[^a-z]", "", (a or "").lower()) == re.sub(r"[^a-z]", "", (b or "").lower())  # noqa: E731
-    people = [p for p in out.get("people") or [] if not any(same(p.get("name"), k["name"]) for k in known)]
-    domain = ((out.get("company") or {}).get("domain") or "").strip().lower()
-    if config.HUNTER_KEY and domain and "." in domain:  # code finds emails; the AI never guesses one
-        try:
-            r = httpx.get("https://api.hunter.io/v2/domain-search", params={"domain": domain, "limit": 10, "api_key": config.HUNTER_KEY}, timeout=20)
-            emails = (r.json().get("data") or {}).get("emails") or []
-            for p in people:
-                first, last = (p.get("name") or " ").split()[0].lower(), (p.get("name") or " ").split()[-1].lower()
-                m = next((e for e in emails if (e.get("first_name") or "").lower() == first and (e.get("last_name") or "").lower() == last), None)
-                if m:
-                    p["email"], p["email_confidence"] = m.get("value"), m.get("confidence")
-        except Exception:
-            pass
-    out["people"] = known + people  # people the user already knows come first; the later agents write to all of them
+    people = [p for p in found if not any(same(p["name"], k["name"]) for k in known)]
+    out = {"company": {"domain": referrals.website_domain(job.get("company_website"))},
+           "people": known + people}  # people the user already knows come first; the later agents write to all of them
     db.run("update applications set research = %s, updated_at = now() where id = %s", (json.dumps(out), app["id"]))
-    c = out.get("company") or {}
     lines = [f"**{job.get('company')} – {job.get('title')}**", ""]
     lines += ["**People you already know there:**"]
     if known:
@@ -193,21 +173,21 @@ def research(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
     else:
         lines.append("- Upload your LinkedIn connections (Settings) and I'll check who you already know at each company.")
     lines += ["", "**Other people who could refer you:**"]
+    for i, p in enumerate(people, 1):
+        proof = "shows a current role there" if p["confirmed"] else "lists this company; check it's current"
+        lines.append(f"{i}. {p['name']} – {p['role'] or 'role not shown'} ({proof}) – {p['linkedin']}")
+        if p["email"]:
+            score = p["email_confidence"]
+            trust = f"verified by {p['email_source']}" if p["email_verified"] else f"{p['email_source']}: {score}{'%' if isinstance(score, int) else ' confidence'}, unverified, may not arrive"
+            lines.append(f"   Email: {p['email']} ({trust})")
+    if not people:
+        lines.append("- Nobody found whose public profile shows they work there.")
+    if note:
+        lines += ["", note]
     if people:
-        for i, p in enumerate(people, 1):
-            mail = f" · {p['email']} (Hunter {p.get('email_confidence')}%)" if p.get("email") else ""
-            lines.append(f"{i}. {p.get('name')} – {p.get('role')}{' (not confirmed)' if not p.get('confirmed') else ''} – {p.get('linkedin') or 'no link'}{mail}")
-    else:
-        lines.append("- Nobody found who clearly works there now.")
-    lines += ["", "**About the company**", f"**What they do:** {c.get('what_they_do') or 'not found'}",
-              f"**Size and stage:** {c.get('size_stage') or 'not found'}", f"**Tech stack:** {c.get('tech_stack') or 'not found'}"]
-    if c.get("news"):
-        lines += ["**Recent news:**"] + [f"- {n}" for n in c["news"]]
-    if out.get("fit"):
-        lines += ["", f"**How you fit:** {out['fit']}"]
-    if out.get("sources"):
-        lines += ["", "Sources: " + ", ".join(out["sources"][:6])]
-    lines += ["", "Next: get your **LinkedIn messages** and **referral emails** for these people."]
+        lines += ["", "These come from public search results, which can be out of date, and two companies can share a name. "
+                      "Open each profile and check it before you write.",
+                  "", "Next: get your **LinkedIn messages** and **referral emails** for these people."]
     return "\n".join(lines), []
 
 
@@ -242,7 +222,10 @@ def tailor(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
     if new_numbers:
         lines += ["", f"⚠ Check these numbers, they aren't in your original resume: {', '.join(new_numbers[:8])}"]
     lines += ["", "**Next: apply with this resume.**" + (f" {job['link']}" if job.get("link") else ""),
-              "When you've applied, press **I've applied** (on WhatsApp: *A" + str(app["number"]) + " applied*) and I'll find people who can refer you.",
+              "Ask for a referral first if you can: press **Find referrals** (on WhatsApp: *A" + str(app["number"]) + " referrals*). "
+              "Some companies count only one route per candidate, so a referral may not count if you've also applied through a job site. "
+              "After applying, press **I've applied** (*A" + str(app["number"]) + " applied*). "
+              "When the company shortlists you, press **I've been shortlisted** (*A" + str(app["number"]) + " shortlisted*) and I'll prepare you for the interview.",
               "Want changes first? Just tell me, e.g. \"make it shorter\"."]
     return "\n".join(lines), [{"name": name, "file_id": fid}]
 
@@ -271,7 +254,7 @@ def email(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
         lines += ["", f"**{i}. {d.get('to_name') or person.get('role')}**" + (f" · {to}" if to else " · email not found (add it yourself)"),
                   f"**Subject:** {d.get('subject')}", "", d.get("body", ""), "", f"[Open in Gmail]({link}) · attach your tailored resume before sending."]
     lines += ["", "Nothing is sent for you. Send the ones you like yourself.",
-              "When the company replies or shortlists you, press **I got a reply** and I'll prepare you for the interview."]
+              "When the company shortlists you, press **I've been shortlisted** and I'll prepare you for the interview."]
     return "\n".join(lines), []
 
 
@@ -298,7 +281,7 @@ def linkedin(user_id: int, app: dict, ask: str = "") -> tuple[str, list]:
         else:
             lines += [f"**Message** (you're already connected): {m.get('followup')}"]
     lines += ["", "You send these yourself on LinkedIn; JobsQ never logs in for you.",
-              "When the company replies or shortlists you, press **I got a reply** and I'll prepare you for the interview."]
+              "When the company shortlists you, press **I've been shortlisted** and I'll prepare you for the interview."]
     return "\n".join(lines), []
 
 
@@ -337,6 +320,21 @@ AGENTS = {"research": research, "resume": tailor, "email": email, "linkedin": li
 LABELS = {"research": "Referrals", "resume": "Resume tailor", "email": "Referral email", "linkedin": "LinkedIn", "prep": "Interview prep", "assistant": "Assistant"}
 
 APPLIED_RE = re.compile(r"^\s*(i\s+)?(have\s+|just\s+)?(applied|done applying|submitted)\b", re.I)
+
+
+# Referrals are searched once per job (a failed search doesn't count, so it can be tried again).
+ONCE_ONLY = "You've already searched for referrals for this job. The people are in the messages above."
+ASKS_FOR_PEOPLE = re.compile(r"\b(refer\w*|who works|contacts?)\b", re.I)
+
+
+def route(application_id: int, text: str, agent: str | None = None) -> str | None:
+    """Which agent should answer, or None when it would be a second referral search."""
+    wanted = agent or pick_agent(text)
+    if wanted != "research" or not db.one("select 1 from applications where id = %s and done ? 'research'", (application_id,)):
+        return wanted
+    if agent or ASKS_FOR_PEOPLE.search(text):
+        return None
+    return "assistant"  # e.g. "what does this company do?" is a question, not a new search
 
 
 def pick_agent(text: str) -> str:

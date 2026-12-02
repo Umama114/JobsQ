@@ -1,12 +1,12 @@
 # 12 — Data export and erasure on request
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.3 (2026-11-18) |
 | Scope | **Export: Must have (V1). Erasure on request: a written procedure run by the super admin at launch (proposed). The self-service Delete button: postponed, not in V1 (decided 18 Nov 2026). What is kept and what is erased: decided 18 Nov 2026** |
-| PRD | §6 item 13 · §7.2 · §8 Admin (deletion) |
+| PRD | §6 item 13 · §7.2 · §8 Erasure |
 | Backend | [BACKEND.md](../BACKEND.md) §8.8 (`data_requests`), §8.11, §9.6, §18 |
 | Depends on | File storage, the payment provider, legal review |
 

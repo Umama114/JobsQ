@@ -1,12 +1,12 @@
 # 02 — Subscriptions and billing
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.3 (2026-11-25) |
 | Scope | Must have (V1): two plans (JobsQ AI and Your own AI), monthly. Stretch: yearly billing |
-| PRD | §5 Account and subscription · §6 items 3, 4 · §7.2 · §8 Registration and payment |
+| PRD | §5 Account and subscription · §6 items 3, 4 · §7.2 · §8 Payment |
 | Backend | [BACKEND.md](../BACKEND.md) §7.2, §8.4, §9.3, §16 |
 | Depends on | A payment provider account (**provider open**), legal pages, a tax decision |
 

@@ -236,3 +236,10 @@ do $$ begin
     create unique index if not exists users_phone_unique on users(phone);
   end if;
 end $$;
+
+-- Referral search results, kept per company and line of work so a repeat costs nothing (see referrals.py).
+create table if not exists referral_searches (
+  key text primary key,
+  people jsonb not null,
+  fetched_at timestamptz not null default now()
+);

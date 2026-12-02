@@ -14,7 +14,7 @@ const CHAT: { me?: boolean; text: React.ReactNode }[] = [
   { text: <><b>1. Acme – Frontend Developer</b><br />Hyderabad · ₹8–12L<br /><span className="wa-link">acme.com/careers/frontend</span></> },
   { me: true, text: "go 1" },
   { text: <span className="wa-file"><FileText size={16} />Resume_Acme.pdf<small>Tailored for this job · 1 page</small></span> },
-  { me: true, text: "A1 applied" },
+  { me: true, text: "A1 referrals" },
   { text: <>Nice! 2 people at Acme can refer you. Want the LinkedIn messages?</> },
 ];
 
@@ -89,7 +89,7 @@ export default function WhatsAppConnect({ onConnected }: { onConnected?: () => v
 export function WhatsAppPerks() {
   return (
     <ul className="perks">
-      {["Get new jobs in your chat", "Your tailored resume as a PDF, ready to send", "Reply “A1 applied” and we find people who can refer you", "Everything stays in sync with the website"].map((t) => (
+      {["Get new jobs in your chat", "Your tailored resume as a PDF, ready to send", "Reply “A1 referrals” and we find people who can refer you", "Everything stays in sync with the website"].map((t) => (
         <li key={t}><Check size={14} />{t}</li>))}
     </ul>
   );

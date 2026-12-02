@@ -13,12 +13,12 @@ type App = { id: number; number: number; status: string; done: Record<string, bo
   job: { title: string; company: string; location: string | null; logo: string | null } };
 
 const GROUPS = [
-  { key: "todo", title: "To apply", hint: "Tailor your resume and apply.", statuses: ["saved"] },
-  { key: "applied", title: "Applied", hint: "Get referred while you wait to hear back.", statuses: ["applied"] },
+  { key: "todo", title: "To apply", hint: "Ask for a referral, then apply with your tailored resume.", statuses: ["saved"] },
+  { key: "applied", title: "Applied", hint: "Follow up with your referrals while you wait to hear back.", statuses: ["applied"] },
   { key: "interviewing", title: "Interviewing", hint: "Prepare for each round.", statuses: ["interviewing"] },
   { key: "closed", title: "Closed", hint: "Offers and rejections.", statuses: ["offer", "rejected"] },
 ];
-const stepDone = (a: App, key: string) => !!a.done[key] || (key === "applied" && a.status !== "saved");
+const stepDone = (a: App, key: string) => !!a.done[key];
 
 function Row({ a }: { a: App }) {
   const n = STEPS.filter((s) => stepDone(a, s.key)).length;

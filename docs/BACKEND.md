@@ -1,41 +1,26 @@
 # JobsQ — Backend design
 
-> **What is built today** is in [CURRENT_BUILD.md](CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](CURRENT_BUILD.md); this document is the V1 target. Where they differ, CURRENT_BUILD wins.
 
-Status: Draft v0.4 (2026-11-25). Not approved. This is the input for the System Design (template C7) and Data Model (template C8); it goes through design review, as the TrunkQ framework requires. A first build already exists ([CURRENT_BUILD.md](CURRENT_BUILD.md)).
+Status: Draft v0.5 (2 December 2026), not approved. Input for the System Design (C7) and Data Model (C8). Read [ARCHITECTURE.md](ARCHITECTURE.md) first for the picture; this document is the detail: services, database, API, queues, agent runtime, channels, billing, security and operations. Technology named here is a proposal except where marked decided; the CTO decides the stack and AI vendor (section 25).
 
-Read [WORKFLOW.md](WORKFLOW.md) first for the picture. This document is the detail: services, database, API, queues, the agent runtime, channels, billing, security and operations.
+**Decisions in force** (from [DECISIONS_2026-11-18.md](archive/DECISIONS_2026-11-18.md) and later; they win over any older passage below)
 
-Technology named here is a **proposal** carried over from archive/PLAN.md. The CTO decides the stack and the AI vendor; section 25 lists every such decision.
-
-> **Changes of 18 November 2026** ([DECISIONS_2026-11-18.md](archive/DECISIONS_2026-11-18.md)). Where an older passage below disagrees with this box, this box wins.
->
-> | Area | Change in this document |
-> |---|---|
-> | Sign-in | Email and **password** (hashed with Argon2id). Reset and email verification by emailed link. Google sign-in and email codes are open, not decided. Phone number collected at registration |
-> | Interfaces | **Three adapters** on one engine: WhatsApp, Discord and the **web app**, which has full parity. A **mobile app** is planned on the same API |
-> | Channels | The user chooses WhatsApp or Discord **once. No switching.** Reconnecting the same channel is allowed. The `channel_links` unique index covers the user for good |
-> | Plans | **Two plans:** JobsQ AI (`jobsq_ai`, JobsQ pays for the AI) and Your own AI (`own_ai`, the user's Claude Code or Codex subscription through the JobsQ Connector). Tables `connectors`, `ai_tasks`, `house_connector` |
-> | Limits | Daily application limit (5 or 10) and an active-jobs limit, as plan defaults with a **per-user override table** set by the super admin. Monthly application limits are withdrawn |
-> | Resume | Read with pdfplumber and python-docx, **no AI call**, saved before payment; the AI reads it when the plan starts |
-> | Prompts | "Did you apply?" 2 hours after resume approval; "Did you get a reply?" 4 days after Yes, repeated for 30 days; working values, limits open |
-> | Deletion | **No self-service delete in V1.** The deletion routes and `confirm_delete` code purpose are postponed; erasure on request is a manual procedure (see the second box) |
-> | Models | The build uses Claude (`claude-opus-5-5` by default). Section 13.3 is a working basis for cost only |
-> | Language | **Decided 18 Nov 2026 (D30): backend Python 3.12 with FastAPI; frontend Next.js (React) with TypeScript** (reasons in [RECOMMENDATIONS §2](archive/RECOMMENDATIONS_2026-11-18.md#2-backend-language-python-312-with-fastapi-recommended)). The mobile app (React Native with Expo) is recommended, not decided. **Code samples below use TypeScript notation for shapes only**; in code they are Pydantic models and Python protocols. File names are the Python ones |
-> | Currency, payment provider | **Open** |
->
-> **Changes of 18 November 2026, second message** ([DECISIONS_2026-11-18.md](archive/DECISIONS_2026-11-18.md) D23–D29).
->
-> | Area | Change in this document |
-> |---|---|
-> | Growth | **India first, global later.** `users.country`; currency and tax per country; translatable text; room for a second hosting region. Nothing global is built in V1 |
-> | Scale | **Production ready for 100 to 1,000 users at once.** Section 20.4 holds the targets and the pre-launch tests |
-> | One history | `messages` is **one timeline per user** with a `surface` (web, whatsapp, discord) and a per-user order; answers are saved with a compare-and-set on the item's version; first answer wins. Section 12.5 |
-> | Copy button | Email and LinkedIn drafts are delivered with a copy button: real in the web app; on WhatsApp and Discord a text-only message (`copyable`) plus a "send as plain text" action. Section 15.1 |
-> | Formats | The tailored resume is delivered as **PDF and Word** (section 17) |
-> | Erasure | Everything personal is erased on request **except the activity log and the payment invoices and receipts, linked by user ID**. New table `activity_log`; `data_requests.kind` includes `erase`. The self-service button is later; the super admin runs a procedure at launch. Sections 8.8, 8.11, 9.6 |
-> | Prompts | Must (limits open) |
-> | Open | The user's LinkedIn ID (a nullable `users.linkedin_id`, only if the product owner decides to collect it). The daily limit and the model are **crucial cost decisions** |
+| Area | Decision |
+|---|---|
+| Stack | Backend Python 3.12 with FastAPI; frontend Next.js with TypeScript; mobile React Native (Expo) recommended, not decided. Code samples use TypeScript notation for shapes only; in code they are Pydantic models |
+| Sign-in | Email and password (Argon2id); reset and verification by emailed link. Google sign-in open |
+| Interfaces | Three adapters on one engine (WhatsApp, Discord, web app with full parity); mobile app planned on the same API |
+| Channels | The user picks WhatsApp or Discord once; no switching; reconnecting the same channel is allowed |
+| Plans | `jobsq_ai` (JobsQ pays for the AI) and `own_ai` (the user's Claude Code or Codex through the connector). Tables `connectors`, `ai_tasks`, `house_connector` |
+| Limits | Daily application limit (5 or 10) and an active-jobs limit; plan defaults plus a per-user override set by the super admin. No monthly limit |
+| Resume | Read with pdfplumber and python-docx, no AI call, saved before payment; the AI reads it when the plan starts. Delivered as PDF and Word |
+| One history | `messages` is one timeline per user with a `surface` and a per-user order; first answer wins (12.5) |
+| Prompts | "Did you apply?" 2 hours after resume approval; "Did you get a reply?" 4 days after Yes, for 30 days; working values |
+| Erasure | No self-service delete in V1; everything personal is erased on request except the activity log and payment invoices, linked by user ID (8.8, 8.11, 9.6) |
+| Growth and scale | India first, `users.country` and per-country currency and tax; production ready for 100 to 1,000 users at once (20.4) |
+| Copy button | Real in the web app; on WhatsApp and Discord a text-only message plus a "send as plain text" action (15.1) |
+| Open | Currency, payment provider, AI model per step, the daily limit (the last two are the crucial cost decisions) |
 
 **Contents:** [1 Principles](#1-principles) · [2 Architecture](#2-architecture) · [3 Processes](#3-processes) · [4 Repository layout](#4-repository-layout) · [5 Technology](#5-technology-proposal) · [6 Environments and configuration](#6-environments-and-configuration) · [7 Identity and access](#7-identity-and-access) · [8 Data model](#8-data-model) · [9 HTTP API](#9-http-api) · [10 Queues and background work](#10-queues-and-background-work) · [11 Inbound message lifecycle](#11-inbound-message-lifecycle) · [12 Conversation engine](#12-conversation-engine) · [13 Agent runtime](#13-agent-runtime) · [14 Tool layer](#14-tool-layer) · [15 Channel layer](#15-channel-layer) · [16 Billing and entitlements](#16-billing-and-entitlements) · [17 Files and PDF rendering](#17-files-and-pdf-rendering) · [18 Security and privacy](#18-security-and-privacy) · [19 Observability](#19-observability) · [20 Reliability and scale](#20-reliability-and-scale) · [21 Testing and evals](#21-testing-and-evals) · [22 Deployment](#22-deployment) · [23 Cost](#23-cost) · [24 Build order](#24-build-order) · [25 Open decisions](#25-open-decisions-for-the-cto) · [26 Alternatives considered](#26-alternatives-considered)
 
@@ -57,58 +42,7 @@ Technology named here is a **proposal** carried over from archive/PLAN.md. The C
 
 ## 2. Architecture
 
-```mermaid
-flowchart TB
-  subgraph EDGE["Edge"]
-    WAF["CDN and firewall"]
-  end
-  subgraph WEBAPP["apps/web"]
-    WEB["User app and admin console"]
-  end
-  subgraph APIAPP["apps/api (stateless, several copies)"]
-    V1["Web routes /v1"]
-    ADM["Admin routes /admin/v1"]
-    HOOK["Webhook receivers"]
-  end
-  subgraph WORK["apps/worker (one image, several roles)"]
-    ENG["engine"]
-    AGT["agents"]
-    SND["sender"]
-    SCH["scheduler"]
-    DATA["data jobs"]
-  end
-  GW["apps/discord-gateway (one active, one standby)"]
-  REND["PDF renderer"]
-  PG[("PostgreSQL")]
-  RD[("Redis")]
-  S3[("Object storage")]
-
-  WAF --> WEB
-  WAF --> V1
-  WAF --> ADM
-  WAF --> HOOK
-  WEB --> V1
-  V1 --> PG
-  ADM --> PG
-  HOOK --> PG
-  HOOK --> RD
-  GW --> PG
-  GW --> RD
-  RD --> ENG
-  RD --> AGT
-  RD --> SND
-  RD --> DATA
-  SCH --> RD
-  ENG --> PG
-  AGT --> PG
-  AGT --> REND
-  REND --> S3
-  SND --> PG
-  DATA --> PG
-  DATA --> S3
-```
-
-External services (Meta, Discord, the payment provider, the Claude API, job search, web search, email lookup, email sending) are shown in [WORKFLOW.md §2](WORKFLOW.md#2-system-map).
+The picture, in plain text, is in [ARCHITECTURE.md](ARCHITECTURE.md). The target runs as the processes in section 3 on top of PostgreSQL, Redis and object storage, behind a CDN and firewall.
 
 ---
 
@@ -191,30 +125,12 @@ CLAUDE.md            conventions for Claude Code sessions (framework rule)
 |---|---|---|---|---|
 | `local` | A developer's machine | Seed data | Simulator | Stubbed |
 | `dev` | Shared integration | Synthetic | Meta test number, a test Discord app | Provider test mode |
-| `staging` | Release rehearsal and QA | Synthetic | Meta test number or a second real number, staging Discord app | Provider test mode |
-| `prod` | Real users | Real | Production number, production Discord app | Live |
+| `staging` | Release rehearsal and QA | Synthetic | Meta test number or a second real number | Provider test mode |
+| `prod` | Real users | Real | Production number and Discord app | Live |
 
-Configuration comes from environment variables, loaded and validated at start; a process refuses to start if one is missing. Names only (values live in the secret manager):
+Configuration comes from environment variables, validated at start; a process refuses to start if one is missing. The variables used today are in the [README](../README.md); the target adds the database and Redis URLs, storage bucket and KMS key, session secret and password pepper, the email service key, the WhatsApp and Discord credentials, the payment provider's keys and webhook secrets, and Sentry and OpenTelemetry endpoints.
 
-```
-APP_ENV  WEB_BASE_URL  API_BASE_URL  ADMIN_BASE_URL
-DATABASE_URL  DATABASE_URL_ADMIN  REDIS_URL
-STORAGE_BUCKET  STORAGE_REGION  KMS_KEY_ID
-SESSION_COOKIE_SECRET
-PASSWORD_PEPPER
-GOOGLE_OIDC_CLIENT_ID  GOOGLE_OIDC_CLIENT_SECRET   (only if Google sign-in is chosen)
-EMAIL_API_KEY  EMAIL_FROM
-ANTHROPIC_API_KEY  AI_MODEL   (JobsQ AI plan only)
-WHATSAPP_APP_SECRET  WHATSAPP_VERIFY_TOKEN  WHATSAPP_ACCESS_TOKEN
-WHATSAPP_PHONE_NUMBER_ID  WHATSAPP_BUSINESS_ACCOUNT_ID
-DISCORD_APPLICATION_ID  DISCORD_PUBLIC_KEY  DISCORD_BOT_TOKEN  DISCORD_CLIENT_SECRET
-STRIPE_SECRET_KEY  STRIPE_WEBHOOK_SECRET
-RAZORPAY_KEY_ID  RAZORPAY_KEY_SECRET  RAZORPAY_WEBHOOK_SECRET
-JOB_SEARCH_A_KEY  JOB_SEARCH_B_KEY  WEB_SEARCH_KEY  EMAIL_LOOKUP_KEY
-SENTRY_DSN  OTEL_EXPORTER_ENDPOINT
-```
-
-Rules: production secrets exist only in the production secret manager. They are never on a developer machine and never visible to a Claude Code session (framework guardrail). A deploy check fails if a production variable holds a free-tier or test key.
+Production secrets exist only in the production secret manager: never on a developer machine and never visible to a Claude Code session (framework guardrail). A deploy check fails if a production variable holds a free-tier or test key.
 
 ---
 
@@ -900,7 +816,7 @@ All of them: read the raw body, verify, store, queue, return. A failed signature
 | `billing` | `event:{billingEventId}` | API | data | 10 |
 | `email` | `send-email` | API, data | data | 5 |
 | `data` | `export:{id}`, `purge:{userId}` | API, scheduler | data | 3 |
-| `scheduled` | Timed jobs ([WORKFLOW.md §8](WORKFLOW.md#8-what-runs-on-a-timer)) | scheduler | by job | — |
+| `scheduled` | Timed jobs ([§10.5](#105-timed-jobs-planned-none-is-built-yet)) | scheduler | by job | — |
 
 Jobs that exhaust their retries go to a dead-letter set, raise an alert and are visible in an operations view.
 
@@ -929,6 +845,21 @@ A state change, the messages it produces and the agent run it starts are written
 | Outbound message | `messages.dedupe_key` (for example `run_id : part`) |
 | Billing event | `(provider, provider_event_id)` |
 | Usage reservation | `(ref_type, ref_id)` |
+
+### 10.5 Timed jobs (planned; none is built yet)
+
+| Job | How often | What it does |
+|---|---|---|
+| Stuck-run sweeper | Every 5 minutes | Fails agent runs that passed their time limit, releases the reserved usage, tells the user |
+| Outbox relay | Every few seconds | Queues any message or agent run that was saved but not queued (crash safety) |
+| Grace-period expiry | Hourly | Moves `past_due` subscriptions to lapsed when the grace period ends |
+| WhatsApp health check | Hourly | Reads the number's quality rating and messaging limit, alerts on a drop |
+| Subscription reconcile | Daily | Compares our subscription records with the payment provider's |
+| Message-body purge | Daily | Removes stored chat text older than the retention period |
+| Prompts due | Hourly | Finds the "Did you apply?" (2 hours after the resume is approved) and "Did you get a reply?" (4 days after Yes, repeated for 30 days) prompts that are due, and sends one message per user per day. The day counts are working values |
+| Erasure purge (later) | Daily | Not in V1. Completes self-service deletions once the button is built. Until then the super admin runs the erasure procedure by hand |
+| Follow-up drafts to contacts (stretch) | Hourly | Prepares follow-up drafts |
+| Daily digest (stretch) | Every 15 minutes | Sends the digest to users whose chosen local time has arrived |
 
 ---
 
@@ -972,22 +903,23 @@ Cheapest and most certain first:
 
 | From | Trigger | To | Side effects |
 |---|---|---|---|
-| — | User picks a job, or confirms a job they supplied | `capturing` | Create pipeline and short code |
-| `capturing` | Posting is open | `researching` | Reserve 1 application; start Researcher |
+| none | User picks a job, or confirms a job they supplied | `capturing` | Create pipeline and short code |
+| `capturing` | Posting is open | `tailoring` | Reserve 1 application; start Resume Tailor |
 | `capturing` | Posting is closed | `closed` (`job_closed`) | Tell the user |
-| `researching` | Researcher succeeds | `people_review` | Create approval (people); post research |
-| `people_review` | Approve | `tailoring` | Start Resume Tailor |
-| `people_review` | Change | `researching` | New version, within the revision cap |
-| `people_review` | Skip | `closed` (`skipped`) | — |
 | `tailoring` | Resume passes checks and renders to one page | `resume_review` | Create approval (resume); post PDF |
-| `resume_review` | Approve | `drafting` | Start Email and LinkedIn agents together |
 | `resume_review` | Change | `tailoring` | New version, within the revision cap |
+| `resume_review` | Approve | `ready_to_apply` | Show the job link and **Find referrals** beside it |
+| `ready_to_apply` | User presses Find referrals | `researching` | Run Referrals (code, no model) |
+| `researching` | People found | `people_review` | Create approval (people) |
+| `people_review` | Approve | `drafting` | Start LinkedIn and Email agents |
+| `people_review` | Change | `researching` | New version, within the revision cap |
+| `people_review` | Skip | `ready_to_apply` | Continue without referrals |
 | `drafting` | Both agents done | `outreach_ready` | Post drafts |
-| `outreach_ready` | User reports a send, or marks applied | `tracking` | Update tracker |
-| `tracking` | User reports a reply or interview | `prep` (stretch) | Set status `interviewing`; offer prep |
+| any of the above | User presses **I've applied** | `applied` | Update tracker; schedule the reply prompt |
+| `applied` | User presses **I've been shortlisted** | `prep` | Status `interviewing`; start Interview Prep |
 | any open state | Rejected, offer, withdrawn, archive | `closed` | Record the reason |
 
-Rules enforced in code: a transition not in this table is refused; a review state is left only through a row in `approvals`; a failed agent run leaves the state unchanged and sets `blocked_reason`.
+The order is: resume, then referrals (they can be asked for before applying, because some companies do not count a referral made after the application), then apply. Rules enforced in code: a transition not in this table is refused; a review state is left only through a row in `approvals`; a failed agent run leaves the state unchanged and sets `blocked_reason`.
 
 ### 12.4 Before any agent run
 
@@ -1044,20 +976,17 @@ Surface: the Messages API with tool use, with our own loop (the SDK's tool runne
 
 ### 13.3 Models
 
-Model per agent is configuration, not code. **The AI model is open (decided 18 Nov 2026: it will be decided when the cost is reviewed).** The split below is the one in archive/PLAN.md §3.1 and is only the working basis of the cost model. On Your own AI the work runs through the user's connector (Claude Code or Codex), so the model interface must support queued runs, and each tool needs its own eval results.
+Model per agent is configuration, not code. **The AI model is open** (decided at the cost review). Measured costs per model are in [PRICING.md](PRICING.md). On Your own AI the work runs through the user's connector, so the model interface must support queued runs.
 
-| Step | Model | Effort | Why |
-|---|---|---|---|
-| Intent classification | `claude-haiku-5-5` | low | Short, frequent, structured |
-| Job-post extraction, shortlist rerank | `claude-haiku-5-5` | low | Bulk work |
-| Resume parsing (once per resume, **when a plan is active**) | `claude-opus-5-5` | medium | The source of truth for everything after it; volume is tiny |
-| Researcher | `claude-sonnet-5-5` | medium | Many tool calls, moderate reasoning |
-| Resume Tailor | `claude-opus-5-5` | high | The product's core promise |
-| Truthfulness judge | Chosen by eval: the cheapest model that catches every seeded fabrication in the test set | — | archive/PLAN.md assumed Haiku; this must be proven, not assumed |
-| Email, LinkedIn | `claude-sonnet-5-5` | low | Short drafts |
-| Interview Prep (stretch) | `claude-opus-5-5` | high | Research plus teaching |
-
-Prices on 2026-11-03, per million tokens, input / output: Haiku 5.5 $0.10 / $0.50 (prompts up to 100K tokens); Sonnet 5.5 $2 / $10; Opus 5.5 $4 / $20.
+| Step | Working basis | Why |
+|---|---|---|
+| Intent classification, job-post extraction, shortlist rerank | Haiku, low effort | Short, frequent, structured |
+| Resume reading (once, when a plan is active) | Opus, medium | The source of truth for everything after it |
+| Referrals (people and emails) | **No model.** Code: web search, filters, an email lookup | Cheaper and repeatable ([agents/researcher.md](agents/researcher.md)) |
+| Resume Tailor | Opus, high | The product's core promise |
+| Truthfulness judge | The cheapest model that catches every seeded fabrication, chosen by eval | Must be proven, not assumed |
+| LinkedIn and email drafts | Claude today; a code version and a Luna version are being compared ([agents/linkedin.md](agents/linkedin.md)) | Short drafts |
+| Interview Prep (planned for later) | Opus, high | Research plus teaching |
 
 ### 13.4 One run
 
@@ -1325,11 +1254,20 @@ Planning assumption: about 100 paying users at launch, **built for 1,000 at once
 | Order | Limit | Plan |
 |---|---|---|
 | 1 | **Claude API rate limits and cost.** At 10,000 users and 15 applications each a month, about 5,000 pipelines a day, in the order of hundreds of millions of input tokens a day | Ask for higher limits early; caching; a concurrency pool per model; queues absorb bursts; the shared company-research cache |
-| 2 | **Job-search provider quotas** | Shared query cache now; a shared job index (collect once, match many) as the next step, see archive/PLAN.md §5 |
+| 2 | **Job-search provider quotas** | Shared query cache now; a shared job index (collect once, match many) as the next step |
 | 3 | **WhatsApp throughput and messaging limits** | Sender rate limiter; fewer, fuller messages; verification before reminders launch |
 | 4 | **Email-lookup credits** | Per-pipeline caps and the shared domain cache |
 | 5 | **PostgreSQL** | Partition `messages` and `cost_events` by month; connection pooling; a read replica for the dashboard and admin console |
 | 6 | **Discord gateway** | One connection is enough for direct messages; sharding only if server mode passes 2,500 servers |
+
+### 20.3 Degraded modes
+
+| Situation | Behaviour |
+|---|---|
+| Model provider down | New agent steps are parked; users get one "delayed" message; approvals, tracker and the web app keep working |
+| One job-search provider down | Use the other and cached results |
+| Redis down | Webhooks still store events in PostgreSQL; processing resumes from the mailbox when Redis returns |
+| WhatsApp API errors | Outbound retries with back-off; results stay visible on the dashboard |
 
 ### 20.4 Capacity for 1,000 users at once (before launch)
 
@@ -1344,15 +1282,6 @@ Working assumption (to confirm with beta data): 1,000 subscribers, up to 200 age
 | Database | Managed PostgreSQL, automatic backups, a standby; the `messages` timeline partitioned by month |
 | Real-time | Server-sent events for the workspace; a fallback to polling every 5 seconds |
 | Tests | (1) Load test: 1,000 sessions and 200 runs against a copy of production with a model stand-in that answers after a realistic delay (no model cost); pass = the targets hold for 30 minutes. (2) A short real run at the planned peak. (3) Failure drills: kill an API copy, a worker and the standby during the load test |
-
-### 20.3 Degraded modes
-
-| Situation | Behaviour |
-|---|---|
-| Model provider down | New agent steps are parked; users get one "delayed" message; approvals, tracker and the web app keep working |
-| One job-search provider down | Use the other and cached results |
-| Redis down | Webhooks still store events in PostgreSQL; processing resumes from the mailbox when Redis returns |
-| WhatsApp API errors | Outbound retries with back-off; results stay visible on the dashboard |
 
 ---
 
@@ -1388,18 +1317,7 @@ Working assumption (to confirm with beta data): 1,000 subscribers, up to 200 age
 
 ## 23. Cost
 
-The full model is archive/PLAN.md §8.4. Headline figures from it, to be replaced by measured numbers in the first internal test:
-
-| Item | Estimate |
-|---|---|
-| One application (research, resume, drafts) | About $0.41 optimised to $0.70 as designed |
-| One shortlist | About $0.03 |
-| One Interview Prep session | About $0.55 to $1.10 |
-| Typical user per month, model and search cost | About $7 optimised to $12 as designed |
-| Shared infrastructure at 100 users | About $775 a month |
-| Share of total cost that is model usage, at scale | About 90% |
-
-WhatsApp message charges are separate and are priced per delivered message, not per conversation: [WHATSAPP_PRICING.md](WHATSAPP_PRICING.md).
+The measured cost per user, the assumptions behind it and every vendor price are in [PRICING.md](PRICING.md). Earlier estimates in this document (about $7 to $12 a user a month) were not measured and are replaced by those figures.
 
 The unit that matters is the **application**. Plan limits are set on it ([features/03-usage-limits.md](features/03-usage-limits.md)).
 
@@ -1407,56 +1325,37 @@ The unit that matters is the **application**. Plan limits are set on it ([featur
 
 ## 24. Build order
 
-Dependencies, not dates. Dates are in [WHATSAPP_VERIFICATION_archive/PLAN.md §6](WHATSAPP_VERIFICATION_PLAN.md#6-two-tracks-week-by-week); the task plan (template C9) replaces both after design approval.
+Dependencies, not dates. Today's progress and next steps are in [PLAN.md](PLAN.md); the task plan (C9) is written after design approval.
 
 1. Repository, CI, environments, schema with row-level security, the tenancy test, the channel simulator.
-2. Sign-in, details, sessions.
-3. Plans, checkout in test mode, webhooks, access level.
-4. Webhook intake, mailbox, per-user ordering, outbound sender, both adapters echoing a message.
-5. Channel choose, connect, reconnect, disconnect. The web workspace adapter (full parity).
-6. Engine: gate checks, intent resolution, approvals, message catalogue.
-7. Resume upload, parsing, confirmation.
-8. Agents in pipeline order: Scout → Researcher → Resume Tailor with checks and PDF → Email → LinkedIn. Each with its eval before the next starts.
-9. Tracker, usage limits, cost capture dashboards.
-10. Web dashboard.
-11. Admin console, kill switch, audit log.
-12. Export and the erasure procedure. (The self-service Delete button comes after V1.) Then the mobile app on the same API.
-13. Hardening: load, injection suite, security review, runbooks.
-14. Stretch, in PRD order.
-
-Items 2–3 and 4–5 can be built by different people at the same time; so can 10–12.
+2. Sign-in and sessions; plans, test-mode checkout and access level.
+3. Webhook intake, per-user mailbox, outbound sender; channel connect; the web workspace adapter.
+4. Engine (gate checks, intents, approvals), resume upload and reading.
+5. Agents in pipeline order, each with its eval before the next: Scout, Resume Tailor, Referrals, LinkedIn and email.
+6. Tracker, usage limits, cost dashboards, web dashboard.
+7. Admin console, kill switch, audit log, export and the erasure procedure; then the mobile app.
+8. Hardening (load, injection suite, security review, runbooks); then stretch items in PRD order.
 
 ---
 
 ## 25. Open decisions for the CTO
 
-| # | Decision | Proposal in this draft |
-|---|---|---|
-| 1 | **Language, web and API frameworks: DECIDED 18 Nov 2026** | **Python 3.12 and FastAPI; Next.js with TypeScript.** Mobile: React Native (Expo) recommended, open. [RECOMMENDATIONS §2–3](archive/RECOMMENDATIONS_2026-11-18.md#2-backend-language-python-312-with-fastapi-recommended) |
-| 2 | Hosting for API, workers, gateway, renderer; cloud region | Containers on one cloud; region follows the launch market |
-| 3 | Managed PostgreSQL and Redis vendors | Any with an uptime commitment |
-| 4 | Sign-in library, or build the two flows directly | Decide by what the team has used |
-| 5 | Database access layer and migration tool | A typed query builder with plain SQL migrations |
-| 6 | **AI vendor and model per agent (open, decided when the cost is reviewed)**, plus Claude Code and Codex for Your own AI | Working basis: Claude; the split in section 13.3 |
-| 7 | Which model judges truthfulness | Decide by eval |
-| 8 | Web search: our own tool on a search API, or Claude's hosted web-search tool | Own tool, for caching and cost control |
-| 9 | Job-search providers and their commercial terms | Two providers; terms unverified |
-| 10 | Email-lookup provider and cache retention | Hunter class; 30 days, subject to legal review |
-| 11 | PDF renderer: Gotenberg or a Puppeteer pool; Word by python-docx | Gotenberg |
-| 12 | **Payment provider (open)** and **currency (open)** | Razorpay is only a candidate |
-| 17 | Resume reading (answered: in the Python API, no AI, saved before payment) | Done |
-| 20 | **Daily application limit and AI model (crucial, decided together, reason cost)** | Decide at the cost review, before prices |
-| 21 | Capacity numbers (1,000 subscribers, 200 runs at once) and the load test | Confirm with the first beta |
-| 22 | Copy button on WhatsApp and Discord free-form messages; template use when the 24-hour window is closed | Week-1 test; text-only message plus re-send button until confirmed |
-| 23 | Erasure procedure at launch; retention periods for the activity log and invoices | Written procedure run by the super admin; counsel confirms the periods |
-| 24 | The user's LinkedIn ID (collect or not) | Open; nullable column only if collected |
-| 25 | A second hosting region and data location for markets after India | Later; designed so a region can be added |
-| 18 | Anthropic and OpenAI approval for connector use of subscriptions | Needed before charging |
-| 19 | Mobile app: platform and date | After the web app; same API |
-| 13 | Message-body retention | 30 days |
-| 14 | Uptime target | 99.5% for V1 |
-| 15 | Whether to add a workflow engine later | Not for V1; revisit if approval waits and retries get complicated |
-| 16 | Discord: is a shared server needed for direct messages | Decide after the week-1 test |
+Product questions are in [PRD.md section 10](PRD.md#10-open-questions); these are the technical ones. Proposals are not decisions.
+
+| Decision | Proposal |
+|---|---|
+| Hosting, cloud region, managed PostgreSQL and Redis | Containers on one cloud; region near India first; any vendor with an uptime commitment |
+| Sign-in library or the two flows built directly; database access layer and migration tool | By what the team has used; typed query builder with plain SQL migrations |
+| AI vendor and model per step; which model judges truthfulness | Claude as the basis; the judge by eval |
+| Web search | Own tool on a search API (Serper today), for caching and cost control |
+| Job-search providers, email-lookup provider and cache retention | Two job providers; Hunter or Enrich.so; 30 days, subject to legal review ([PRICING.md](PRICING.md)) |
+| PDF renderer | Gotenberg; Word by python-docx |
+| Payment provider and currency | Open; Razorpay is only a candidate |
+| Anthropic and OpenAI approval for connector use of subscriptions | Needed before charging |
+| Copy button and templates on WhatsApp and Discord; whether Discord needs a shared server | Week-1 test; text-only message plus a re-send button until confirmed |
+| Erasure procedure and retention periods; message-body retention | Written procedure run by the super admin; counsel confirms; bodies 30 days |
+| Capacity numbers (1,000 subscribers, 200 runs at once); uptime target | Confirm with the first beta; 99.5% for V1 |
+| Workflow engine; second hosting region | Not for V1; later |
 
 ---
 

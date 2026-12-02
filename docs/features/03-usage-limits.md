@@ -1,22 +1,22 @@
 # 03 — Usage limits
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.2 (2026-11-18) |
 | Scope | Must have (V1) |
-| PRD | §6 item 10 · §8 Agents (plan limit reached) · open question 4 |
+| PRD | §6 item 10 · §8 Limits · open question 4 |
 | Backend | [BACKEND.md](../BACKEND.md) §8.4, §12.4, §16 |
 | Depends on | [02-subscriptions-and-billing.md](02-subscriptions-and-billing.md) |
 
 ## 1. Purpose
 
-Limits keep the work per user predictable. This protects margin on the JobsQ AI plan (one application costs roughly $0.41 to $0.70 in AI cost, an estimate with Claude prices as a working basis) and stops one account from running up cost. The user can always see where they stand, and is told clearly when they reach a limit.
+Limits keep the work per user predictable. This protects margin on the JobsQ AI plan (measured: one job through resume, referrals and drafts costs about $0.04 at Haiku prices and $0.29 at Sonnet prices, see [PRICING.md](../PRICING.md)) and stops one account from running up cost. The user can always see where they stand, and is told clearly when they reach a limit.
 
 **Decided 18 Nov 2026:** the main limit is a **daily limit on applications (5 or 10 per day)** and a limit on **active jobs** (applied, replied or at interview). **The super admin sets both, per user**, and can set the other limits too. The values are open.
 
-> **Crucial decision (open): the daily application limit (5 or 10).** It is decided together with the AI model, because the reason is cost: the limit multiplies the cost of every application. At 5 a day a JobsQ AI user can cost about $60 to $105 a month in AI, at 10 a day about $120 to $210, against $18 to $24 for a typical user ([recommendations §8](../archive/RECOMMENDATIONS_2026-11-18.md#8-the-two-crucial-decisions-both-about-cost)). The price of the JobsQ AI plan, the limit and the model are set together.
+> **Crucial decision (open): the daily application limit.** It is decided together with the AI model, because the limit multiplies the cost of every application. The 18 November proposal was 5 or 10 a day; the cost figures now assume **30 a day**, which costs a JobsQ AI user about $57 a month at Haiku prices and $309 at Sonnet prices ([PRICING.md](../PRICING.md)). The price of the JobsQ AI plan, the limit and the model are set together.
 
 ## 2. What is counted
 

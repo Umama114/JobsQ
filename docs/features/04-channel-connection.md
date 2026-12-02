@@ -1,12 +1,12 @@
 # 04 — Channel connection
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.2 (2026-11-18) |
 | Scope | Must have (V1) |
-| PRD | §5 Connecting a channel · §6 items 5, 6 · §7.4 · §8 Channels |
+| PRD | §5 Connecting a channel · §6 items 5, 6 · §7.4 · §8 WhatsApp |
 | Backend | [BACKEND.md](../BACKEND.md) §8.5, §9.4, §15 |
 | Depends on | [05-whatsapp-channel.md](05-whatsapp-channel.md), [06-discord-channel.md](06-discord-channel.md), a registered account |
 
@@ -121,7 +121,7 @@ stateDiagram-v2
 
 Welcome message (both channels, wording to be finalised):
 
-> You're connected to JobsQ. I'm your job-hunt team: Scout, Researcher, Resume Tailor, Email and LinkedIn. Nothing is ever sent for you — you approve every step.
+> You're connected to JobsQ. I'm your job-hunt team: Scout, Resume Tailor, Referrals, LinkedIn and Email. Nothing is ever sent for you — you approve every step.
 > Say **find me jobs** to start, or send me a job link.
 
 Buttons: **Find me jobs** · **How it works**

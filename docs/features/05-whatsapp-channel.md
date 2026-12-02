@@ -1,12 +1,12 @@
 # 05 — WhatsApp channel
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.1 (2026-11-16) |
 | Scope | Must have (V1), **subject to Gate 0** in the [WhatsApp approval track](../WHATSAPP_VERIFICATION_PLAN.md#2-gate-0-is-jobsq-allowed-on-whatsapp) |
-| PRD | §6 item 5 · §7.3 · §8 Channels |
+| PRD | §6 item 5 · §7.3 · §8 WhatsApp |
 | Backend | [BACKEND.md](../BACKEND.md) §11, §15.3, §15.6 |
 | Depends on | [04-channel-connection.md](04-channel-connection.md), [07-conversation-engine.md](07-conversation-engine.md), Meta approvals |
 
@@ -127,7 +127,7 @@ Buttons: `Approve` · `Change`
 
 ### 4a. Outreach drafts and the copy button
 
-The LinkedIn message and the email to a referral reach the user **in the chat with a copy button** (decided 18 Nov 2026). WhatsApp's session messages have **no confirmed free-form copy button** (the copy-code button belongs to authentication templates; whether it can be used here must be checked in the week-1 test). Until confirmed, each draft is sent as **its own text-only message** (subject and body as two messages, so each can be selected alone; a long-press selects all of it) with a **"Send as plain text"** quick-reply button that sends it again alone. Each draft is one message, so the cost is one service message more per draft; this is counted in [WHATSAPP_PRICING.md](../WHATSAPP_PRICING.md). The same text with a real Copy button is in the web app.
+The LinkedIn message and the email to a referral reach the user **in the chat with a copy button** (decided 18 Nov 2026). WhatsApp's session messages have **no confirmed free-form copy button** (the copy-code button belongs to authentication templates; whether it can be used here must be checked in the week-1 test). Until confirmed, each draft is sent as **its own text-only message** (subject and body as two messages, so each can be selected alone; a long-press selects all of it) with a **"Send as plain text"** quick-reply button that sends it again alone. Each draft is one message, so the cost is one service message more per draft; this is counted in [PRICING.md](../PRICING.md). The same text with a real Copy button is in the web app.
 
 ## 5. The 24-hour window
 

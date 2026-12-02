@@ -2,7 +2,7 @@
 
 A working version of the real JobsQ: website, backend, the six AI agents, WhatsApp (Meta's test number) and the two plans. Payments are left for later (plans start in test mode), as are Discord and the admin console. This is a prototype for review, not production code.
 
-Documentation: [docs/README.md](docs/README.md). What is built today: [docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md).
+Documentation: [docs/README.md](docs/README.md) (start with [PLAN](docs/PLAN.md) and [PRICING](docs/PRICING.md)). What is built today: [docs/CURRENT_BUILD.md](docs/CURRENT_BUILD.md).
 
 ## Run it yourself in VS Code
 
@@ -33,7 +33,9 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Nod
    | `CONNECTOR_HOUSE_KEY` | Any long random text | Running the AI with Claude Code (Terminal 3) |
    | `ANTHROPIC_API_KEY` | Your key, instead of the line above | Running the AI with the Claude API |
    | `JSEARCH_RAPIDAPI_KEY`, `SERPAPI_KEY` | At least one (both have free tiers) | **Find me jobs** |
-   | `HUNTER_API_KEY` | Optional | Contact emails for referrals |
+   | `SERPER_KEY` | Optional (Serper has 2,500 free searches) | **Find referrals**: finding people and company websites |
+   | `HUNTER_API_KEY` | Optional | Contact emails for referrals (or `ENRICH_KEY` with `EMAIL_PROVIDER=enrich`) |
+   | `OPEN_ROUTER_API_KEY` | Optional | Only for comparing the AI and code message drafts (`tools/compare_drafts.py`) |
 
    `.env` stays on your computer. It is never uploaded.
 
@@ -108,12 +110,12 @@ docker compose exec api pytest -q
 4. **Pick a job**: the resume is tailored for it right away (a one-page PDF, with a preview).
 5. Each job has a **Next step** button that walks through the order:
    1. Tailor the resume.
-   2. Apply (open the job and use the PDF), then press **I've applied**.
-   3. **Find referrals**: people the user already knows there come first (from their LinkedIn connections), then people found on the web. Emails come from Hunter.
-   4. **LinkedIn messages** and **referral emails** for those people.
-   5. **I got a reply**: interview prep for that company.
+   2. **Find referrals** (beside **Open the job**): people the user already knows there come first (from their LinkedIn connections), then people found by a web search (Serper), with one email per job from Hunter (the next person is tried if there is none). No AI. One search per job (a failed one can be retried). Ask for the referral before applying where possible: some companies don't count one made after.
+   3. **LinkedIn messages** and **referral emails** for those people.
+   4. Apply on the company's site with the PDF, then press **I've applied**. A note explains that some companies don't count a referral if the user also applied through a job site.
+   5. **I've been shortlisted**: interview prep for that company.
 6. **Applications**: jobs grouped by stage (To apply, Applied, Interviewing, Closed), one row each with its progress and next step. Each job has notes.
-7. **WhatsApp** follows the same flow: `find jobs`, `go 1,3`, `A1 applied`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `jobs`.
+7. **WhatsApp** follows the same flow: `find jobs`, `go 1,3`, `A1 referrals`, `A1 linkedin`, `A1 email`, `A1 shortlisted`, `jobs` (`A1 applied` records that the user applied).
 
 ## The two plans
 
@@ -201,8 +203,8 @@ Rules the code enforces:
 - Links come from the search results, never from the AI.
 - The resume PDF must fit one page (one retry, then you're told).
 - Numbers in a tailored resume that aren't in the original are flagged.
-- LinkedIn notes are checked for length.
-- Emails come only from Hunter, never guessed.
+- LinkedIn notes are checked for length (the new drafts use LinkedIn's 200-character limit).
+- Emails come only from Hunter or Enrich.so, never guessed.
 - Agents only draft: nothing is sent for the user.
 
 ## Not built yet

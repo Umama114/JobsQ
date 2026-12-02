@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 *.tsbuildinfo
 .jobsq-connector.json
+# private test data: real names and email addresses
+test-records/
+test-evidence/

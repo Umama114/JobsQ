@@ -1,13 +1,13 @@
 # 14 — Daily digest
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.1 (2026-11-16) |
 | Scope | **Stretch**, third in the PRD's stretch order |
 | PRD | §6 Stretch item 3 |
-| Backend | [BACKEND.md](../BACKEND.md) §10, §20.2; archive/PLAN.md §5 |
+| Backend | [BACKEND.md](../BACKEND.md) §10, §20.2 |
 | Depends on | [Scout](../agents/scout.md); on WhatsApp, an approved template and business verification for volume |
 
 ## 1. Purpose
@@ -40,7 +40,7 @@ This is the feature that makes "search once per user" too expensive.
 | Concern | Detail |
 |---|---|
 | Search cost | A Scout run per subscribed user per day. With 10,000 users that is 10,000 searches a day unless they are shared |
-| The fix | Search by distinct **role and city**, not by user, and reuse the results. archive/PLAN.md §5 describes the fuller version: collect postings once into a shared index, then match each user against it |
+| The fix | Search by distinct **role and city**, not by user, and reuse the results. The fuller version is to collect postings once into a shared index, then match each user against it |
 | WhatsApp cost | One template per user per day. Meta may class this template as **marketing**, which costs several times more than utility and requires its own opt-in |
 | WhatsApp limit | Templates count against the limit on messages outside the window: 250 unique users a day unverified, 2,000 after verification, scaling from there |
 | Model cost | The rerank step can run through the batch interface at half price |

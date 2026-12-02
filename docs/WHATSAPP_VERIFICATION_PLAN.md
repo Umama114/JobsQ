@@ -1,6 +1,6 @@
 # JobsQ — WhatsApp approval track (runs in parallel with the build)
 
-> **What is built today** is in [CURRENT_BUILD.md](CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 Status: Draft v0.1 (2026-11-16). Dates assume the 8-week cycle starts **Monday 16 November 2026**; shift every date by the same amount if the start moves.
 
@@ -163,7 +163,7 @@ Not needed: the green "official business" badge (a separate, optional applicatio
 | 1 | 16–22 Nov | PRD sign-off; engineering requirements and design review; repo, CI, environments; channel simulators | Gate 1 decision. Business portfolio, developer app, test number working. **Gate 0 question sent.** Phone number chosen | Domain and email; legal pages drafted; payment provider account opened; Discord app created and its direct-message behaviour tested; Claude API organisation and spend limits |
 | 2 | 23–29 Nov | Registration with password, resume reading, plans (JobsQ AI and Your own AI) and checkout (test mode); inbound pipeline; adapters echoing messages | Website checks done. WhatsApp account created, number registered, display name submitted, payment method added. **Verification submitted** if documents exist | Payment provider identity checks (provider open); Google sign-in brand verification only if Google sign-in is chosen; email domain authenticated |
 | 3 | 30 Nov–6 Dec | Channel choose and connect (no switching); web workspace; conversation engine; resume upload; Scout | System-user token in the secret manager; production webhook pointed at staging; templates submitted. **Gate 0 decision, Fri 4 Dec** | Job-search and email-lookup provider terms confirmed |
-| 4 | 7–13 Dec | Researcher and approval; Resume Tailor, checker and PDF | Verification follow-up; template approvals checked | — |
+| 4 | 7–13 Dec | Resume Tailor, checker and PDF; then Referrals and approval | Verification follow-up; template approvals checked | — |
 | 5 | 14–20 Dec | Email and LinkedIn agents; tracker; usage limits; dashboard | Internal test on the real number with team phones; quality rating and limit alerts set | Legal review of policies finished |
 | 6 | 21–27 Dec | Admin console; export and the erasure procedure; billing edge cases; agent evals pass | Verification expected to be complete if submitted in week 2 | — |
 | 7 | 28 Dec–3 Jan | Hardening, load test, security review, internal dogfood; stretch items start | If registration was pending: **submit verification the day the certificate arrives** | Payment provider live mode |
@@ -319,7 +319,7 @@ Rules that decide our bill:
 
 ### 14.2 What it costs JobsQ (estimate)
 
-The current, fuller version of this section (per message type, per user, per month, limits) is [WHATSAPP_PRICING.md](WHATSAPP_PRICING.md). This table uses 250 messages per user; the pricing file uses 250 to 500.
+The current, fuller version of this section (per message type, per user, per month, limits) is [PRICING.md](PRICING.md). This table uses 250 messages per user; the pricing file uses 250 to 500.
 
 Assumption: **250 delivered messages a month per user** (about 12 per application, 15 applications, plus shortlists and replies). It is an estimate from the message catalogue in [features/05](features/05-whatsapp-channel.md), not a measurement. All of them are service messages, apart from the occasional template.
 

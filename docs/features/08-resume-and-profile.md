@@ -1,12 +1,12 @@
 # 08 — Resume upload and profile
 
-> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned. Updated 2026-11-25 for the new plans, resume timing and order of work.
+> **What is built today** is in [CURRENT_BUILD.md](../CURRENT_BUILD.md). This document describes the V1 target; parts not listed there are planned.
 
 | | |
 |---|---|
 | Status | Draft v0.4 (2026-11-25) |
 | Scope | Must have (V1) |
-| PRD | §5 The agents (first story) · §6 item 7 · §7.1 · §8 Resume and profile · §9 |
+| PRD | §5 The agents (first story) · §6 item 7 · §7.1 · §8 Resume · §9 |
 | Backend | [BACKEND.md](../BACKEND.md) §8.7 (`resumes`), §13, §17 |
 | Depends on | A registered account ([01](01-registration-and-login.md)), file storage, an AI model (open) for the structured parse when the plan starts, and the Python libraries pdfplumber and python-docx for reading the file. No connected channel is needed for the first resume |
 
