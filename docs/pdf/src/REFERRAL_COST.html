@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Referral cost</title><link rel="stylesheet" href="style.css"><style>body{font-size:10.5pt;line-height:1.35} table{font-size:10pt;margin:4pt 0 6pt} td,th{padding:4pt 6pt} h1{font-size:24pt} h2{font-size:13.5pt;margin:8pt 0 4pt} p{margin:5pt 0} .sub{margin-bottom:8pt}</style></head><body>
+<div class="page">
+<h1>What a referral costs us</h1>
+<p class="sub">One referral = one job: find people, find one email, write the LinkedIn messages and the email. US dollars. 3 December 2026.</p>
+<div class="note"><b>In short:</b> a referral costs us <b>$0.008 to $0.036 per job</b> ($7 to $32 for 900 jobs) with the services we recommend. The cheapest setup is Serper + Enrich.so + code-written drafts ($7.11). Our default is Serper + Hunter + code or Luna drafts (about $26). The email lookup is the biggest cost; the drafts are almost free unless a large Claude model writes them.</div>
+<p>Each table shows the cost of <b>one job</b> and of <b>900 jobs</b> (30 a day for a month). Each price is the plan price divided by what the plan includes.</p>
+
+<h2>1. Email finders (one email lookup per job)</h2>
+<table>
+<tr><th>Service</th><th>Plan we would buy</th><th>One job</th><th>900 jobs</th><th>Found in our 9-job test</th></tr>
+<tr><td><b>Hunter</b> (default)</td><td class="s">$49 a month, 2,000 emails</td><td>$0.0245</td><td><b>$22.05</b></td><td>9 of 9</td></tr>
+<tr><td><b>Enrich.so</b></td><td class="s">$49 a month, 10,000 emails</td><td>$0.0049</td><td><b>$4.41</b></td><td>7 of 9</td></tr>
+<tr><td>Skrapp</td><td class="s">$39 a month, 2,000 emails (API access not confirmed)</td><td>$0.0195</td><td>$17.55</td><td>9 of 9</td></tr>
+<tr><td>Tomba</td><td class="s">$49 a month, 2,500 emails</td><td>$0.0196</td><td>$17.64</td><td>test not finished</td></tr>
+<tr><td>Icypeas</td><td class="s">$19 a month, 1,000 emails</td><td>$0.0190</td><td>$17.10</td><td>5 of 9</td></tr>
+<tr><td>Datagma</td><td class="s">$49 a month, 3,000 emails</td><td>$0.0163</td><td>$14.70</td><td>7 of 9</td></tr>
+</table>
+<p class="s">A job needs at most one lookup: we try people one at a time and stop at the first email. A miss is free.</p>
+
+<h2>2. LinkedIn profile finders (3 searches per job)</h2>
+<table>
+<tr><th>Service</th><th>Plan we would buy</th><th>One search</th><th>One job</th><th>900 jobs</th><th>People found</th></tr>
+<tr><td><b>Serper</b> (default)</td><td class="s">$50 for 50,000 searches</td><td>$0.001</td><td>$0.003</td><td><b>$2.70</b></td><td>92</td></tr>
+<tr><td>Firecrawl</td><td class="s">$19 for 5,000 credits, 2 per search</td><td>$0.0076</td><td>$0.023</td><td>$20.52</td><td>78</td></tr>
+<tr><td>SerpApi</td><td class="s">$25 a month for 1,000 searches</td><td>$0.025</td><td>$0.075</td><td>$67.50</td><td>about 65</td></tr>
+</table>
+<p class="s">Same 8 companies for every service. LinkedIn pages are never opened; we read search results only.</p>
+
+<h2>3. LinkedIn and email drafts</h2>
+<table>
+<tr><th>Who writes them</th><th>One job<br><span class="s">LinkedIn + email</span></th><th>900 jobs<br><span class="s">LinkedIn / email</span></th></tr>
+<tr><td><b>Code</b> (built, not used yet)</td><td>$0</td><td><b>$0</b></td></tr>
+<tr><td><b>Luna AI</b> (built, not used yet)</td><td>$0.0019</td><td><b>$1.09 / $0.61</b></td></tr>
+<tr><td>Claude Haiku (in the app today)</td><td>$0.0081</td><td>$3.58 / $3.72</td></tr>
+<tr><td>Claude Sonnet</td><td>$0.1619</td><td>$71.46 / $74.26</td></tr>
+<tr><td>Claude Opus</td><td>$0.3238</td><td>$142.92 / $148.51</td></tr>
+</table>
+</div>
+
+<div class="page">
+<h1>Whole referral, by combination</h1>
+<p class="sub">Search for people + one email + the drafts. Per job and for 900 jobs.</p>
+<table>
+<tr><th>Combination</th><th>One job</th><th>900 jobs</th></tr>
+<tr><td><b>Serper + Enrich.so + code drafts</b> (cheapest)</td><td>$0.0079</td><td><b>$7.11</b></td></tr>
+<tr><td>Serper + Enrich.so + Luna drafts</td><td>$0.0098</td><td>$8.81</td></tr>
+<tr><td><b>Serper + Hunter + Luna drafts</b></td><td>$0.0294</td><td><b>$26.45</b></td></tr>
+<tr><td>Serper + Hunter + Claude Haiku drafts (today's app)</td><td>$0.0356</td><td>$32.05</td></tr>
+<tr><td>Serper + Hunter + Claude Sonnet drafts</td><td>$0.1894</td><td>$170.47</td></tr>
+</table>
+
+<h2>Where the cost comes from</h2>
+<ul>
+<li><b>Email finder:</b> the biggest part unless we use Enrich.so. Hunter is 5 times the price of Enrich.so, but found an email for every job in our test.</li>
+<li><b>Profile finder:</b> small with Serper. SerpApi would cost 25 times more for fewer people.</li>
+<li><b>Drafts:</b> $0 by code or about $1.70 on Luna. On Claude the price depends on the model: Sonnet costs 20 times Haiku, Opus 40 times, for the same words.</li>
+</ul>
+
+<h2>How the numbers were made</h2>
+<ul>
+<li><b>Email and search services:</b> plan price divided by emails or searches included. 900 jobs a month means 900 lookups and 2,700 searches.</li>
+<li><b>Luna:</b> the cost OpenRouter charged in a real test of 6 runs on 3 jobs. It is a small sample.</li>
+<li><b>Claude:</b> tokens measured on 27 Nov through Claude Code, priced at each model's list price. Sonnet and Opus were calculated, not run.</li>
+</ul>
+<div class="note">The email finder results come from 9 real jobs. A "found" email may not be the right person, and Hunter's paid plans are sold only to businesses in India.</div>
+<p class="foot">Full details: docs/PRICING.md.</p>
+</div>
+</body></html>
